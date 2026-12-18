@@ -1,0 +1,188 @@
+\documentclass[12pt,a4paper]{article}
+
+% Hỗ trợ tiếng Việt và toán học (dùng XeLaTeX)
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+% Gói hiển thị mã giả thuật toán (giống Algorithm 6 trong CS229)
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+% Liên kết mục lục
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue]{hyperref}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=0.6pt]
+            ($(current page.north west) + (1.2cm,-1.2cm)$)
+            rectangle
+            ($(current page.south east) + (-1.2cm,1.2cm)$);
+        \draw[line width=1.8pt]
+            ($(current page.north west) + (1.35cm,-1.35cm)$)
+            rectangle
+            ($(current page.south east) + (-1.35cm,1.35cm)$);
+    \end{tikzpicture}
+
+    \centering
+    \vspace*{0.5cm}
+    {\Large ĐẠI HỌC QUỐC GIA HÀ NỘI \par}
+    \vspace{0.25cm}
+    {\Large TRƯỜNG ĐẠI HỌC CÔNG NGHỆ \par}
+    \vspace{0.25cm}
+    {\Large \textbf{VIỆN TRÍ TUỆ NHÂN TẠO} \par}
+
+    \vfill
+    \includegraphics[width=4.8cm]{uet_logo.png}
+    \vfill
+
+    {\Large \textbf{BÀI TẬP GIỮA KỲ} \par}
+    \vspace{0.35cm}
+    {\Large \textbf{Cơ sở toán học của Trí tuệ nhân tạo} \par}
+    \vspace{0.35cm}
+    {\Large \textbf{(2627I\_UET.AI2012\_2)} \par}
+
+    \vfill
+    \begin{tabular}{@{}l@{}}
+        {\large Sinh viên: Trần Đức Anh} \\[6pt]
+        {\large Lớp: K70A-AI2} \\[6pt]
+        {\large Mã sinh viên: 25022777}
+    \end{tabular}
+    \vspace*{1.5cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ====================================================================
+\section{Quá trình quyết định Markov (MDP) và Phương trình Bellman}
+
+\subsection{Định nghĩa Quá trình quyết định Markov (MDP)}
+Một \textbf{Quá trình quyết định Markov} (Markov Decision Process -- MDP) là một bộ gồm 5 thành phần $(S, A, \{P_{sa}\}, \gamma, R)$, trong đó:
+\begin{itemize}
+    \item $S$ là tập hợp các \textbf{trạng thái} (states).
+    \item $A$ là tập hợp các \textbf{hành động} (actions).
+    \item $P_{sa}$ là phân phối \textbf{xác suất chuyển trạng thái}. Với mỗi trạng thái $s \in S$ và hành động $a \in A$, $P_{sa}$ là một phân phối xác suất trên không gian trạng thái $S$. Nói cách khác, $P_{sa}(s')$ cho biết xác suất chúng ta sẽ chuyển sang trạng thái $s'$ khi đang ở trạng thái $s$ và thực hiện hành động $a$.
+    \item $\gamma \in [0, 1)$ được gọi là \textbf{hệ số chiết khấu} (discount factor).
+    \item $R : S \times A \mapsto \mathbb{R}$ là \textbf{hàm phần thưởng} (reward function). Đôi khi phần thưởng được viết đơn giản hơn là một hàm chỉ phụ thuộc vào trạng thái, $R : S \mapsto \mathbb{R}$.
+\end{itemize}
+
+\noindent\textbf{Động học của MDP:} Quá trình bắt đầu tại một trạng thái ban đầu $s_0$. Ta chọn một hành động $a_0 \in A$ để thực hiện trong MDP. Kết quả là trạng thái của hệ thống chuyển ngẫu nhiên sang một trạng thái tiếp theo $s_1 \sim P_{s_0 a_0}$. Sau đó, ta tiếp tục chọn hành động $a_1 \in A$, hệ thống chuyển sang trạng thái $s_2 \sim P_{s_1 a_1}$, và cứ tiếp tục như vậy:
+\[
+    s_0 \xrightarrow{a_0} s_1 \xrightarrow{a_1} s_2 \xrightarrow{a_2} s_3 \xrightarrow{a_3} \cdots
+\]
+
+Trên đường đi qua các trạng thái $s_0, s_1, s_2, \dots$ với các hành động $a_0, a_1, a_2, \dots$, tổng phần thưởng chiết khấu (payoff) mà chúng ta nhận được là:
+\[
+    R(s_0, a_0) + \gamma R(s_1, a_1) + \gamma^2 R(s_2, a_2) + \cdots
+\]
+Hoặc nếu viết hàm phần thưởng chỉ phụ thuộc vào trạng thái:
+\[
+    R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots
+\]
+
+Mục tiêu trong Reinforcement Learning là chọn các hành động theo thời gian sao cho tối đa hóa \textbf{kỳ vọng} của tổng phần thưởng chiết khấu:
+\[
+    \mathbb{E}\left[ R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots \right].
+\]
+Lưu ý rằng phần thưởng ở bước thời gian $t$ bị chiết khấu bởi hệ số $\gamma^t$. Do đó, để tối đa hóa kỳ vọng trên, ta mong muốn thu được các phần thưởng dương càng sớm càng tốt (và trì hoãn các phần thưởng âm càng muộn càng tốt).
+
+\subsection{Chính sách ($\pi$) và Hàm giá trị ($V^\pi$, $V^*$)}
+Một \textbf{chính sách} (policy) là một hàm ánh xạ $\pi : S \mapsto A$ từ các trạng thái sang các hành động. Ta nói rằng mình đang \textit{thực thi} một chính sách $\pi$ nếu mỗi khi ở trạng thái $s$, ta chọn hành động $a = \pi(s)$.
+
+\textbf{Hàm giá trị} (value function) đối với một chính sách $\pi$ được định nghĩa là:
+\[
+    V^\pi(s) = \mathbb{E}\left[ R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots \mid s_0 = s, \pi \right].
+\]
+Tức là, $V^\pi(s)$ là tổng phần thưởng chiết khấu kỳ vọng thu được khi bắt đầu tại trạng thái $s$ và hành động theo chính sách $\pi$.
+
+\textbf{Hàm giá trị tối ưu} (optimal value function) được định nghĩa là:
+\begin{equation}
+    V^*(s) = \max_{\pi} V^\pi(s). \label{eq:v_star_def}
+\end{equation}
+Đây là tổng phần thưởng chiết khấu kỳ vọng lớn nhất có thể đạt được khi bắt đầu từ trạng thái $s$ trên mọi chính sách $\pi$.
+
+\subsection{Phương trình Bellman}
+Với một chính sách $\pi$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman} (Bellman equations):
+\begin{equation}
+    V^\pi(s) = R(s) + \gamma \sum_{s' \in S} P_{s\pi(s)}(s') V^\pi(s'). \label{eq:bellman_pi}
+\end{equation}
+Phương trình này phát biểu rằng tổng phần thưởng chiết khấu kỳ vọng $V^\pi(s)$ khi bắt đầu từ $s$ gồm hai số hạng:
+\begin{enumerate}
+    \item Phần thưởng tức thời $R(s)$ nhận được khi vừa bắt đầu ở trạng thái $s$.
+    \item Kỳ vọng của tổng phần thưởng chiết khấu trong tương lai bắt đầu từ trạng thái kế tiếp $s' \sim P_{s\pi(s)}$.
+\end{enumerate}
+
+Tương tự, phương trình Bellman cho \textbf{hàm giá trị tối ưu} $V^*$ là:
+\begin{equation}
+    V^*(s) = R(s) + \max_{a \in A} \gamma \sum_{s' \in S} P_{sa}(s') V^*(s'). \label{eq:bellman_opt}
+\end{equation}
+Từ $V^*$, ta định nghĩa \textbf{chính sách tối ưu} $\pi^* : S \mapsto A$ là chính sách đạt giá trị lớn nhất trong phương trình~\eqref{eq:bellman_opt}:
+\begin{equation}
+    \pi^*(s) = \arg\max_{a \in A} \sum_{s' \in S} P_{sa}(s') V^*(s'). \label{eq:pi_star}
+\end{equation}
+Một tính chất quan trọng của MDP là tồn tại một chính sách $\pi^*$ tối ưu \textit{đồng thời} cho mọi trạng thái $s \in S$:
+\[
+    V^*(s) = V^{\pi^*}(s) \ge V^\pi(s) \quad \forall s \in S, \; \forall \pi.
+\]
+
+% ====================================================================
+\section{Học tăng cường (Reinforcement Learning)}
+
+\subsection{Lặp giá trị (Value Iteration) và Lặp chính sách (Policy Iteration)}
+Trong phần này, ta xét các MDP hữu hạn trạng thái và hành động ($|S| < \infty, |A| < \infty$) và giả sử đã biết trước xác suất chuyển trạng thái $\{P_{sa}\}$ cùng hàm phần thưởng $R$.
+
+\subsubsection{Thuật toán Value Iteration}
+Thuật toán đầu tiên, \textbf{Value Iteration}, được trình bày trong Thuật toán~\ref{alg:value_iteration}. Thuật toán này có thể được hiểu là việc liên tục cập nhật hàm giá trị ước lượng $V(s)$ bằng cách sử dụng phương trình Bellman tối ưu~\eqref{eq:bellman_opt}.
+
+\begin{algorithm}[H]
+\caption{Value Iteration}
+\label{alg:value_iteration}
+\begin{algorithmic}[1]
+    \State Với mỗi trạng thái $s$, khởi tạo $V(s) := 0$.
+    \Repeat
+        \For{mọi trạng thái $s \in S$}
+            \State Cập nhật:
+            \begin{equation}
+                V(s) := R(s) + \max_{a \in A} \gamma \sum_{s' \in S} P_{sa}(s') V(s'). \label{eq:vi_update}
+            \end{equation}
+        \EndFor
+    \Until{hội tụ}
+\end{algorithmic}
+\end{algorithm}
+
+Có hai cách để thực hiện bước cập nhật~\eqref{eq:vi_update}:
+\begin{itemize}
+    \item \textbf{Cập nhật đồng bộ (Synchronous update):} tính toán toàn bộ giá trị mới $V(s)$ cho mọi $s$ dựa trên giá trị cũ rồi mới ghi đè cùng lúc.
+    \item \textbf{Cập nhật bất đồng bộ (Asynchronous update):} duyệt lần lượt từng trạng thái và ghi đè trực tiếp $V(s)$ ngay khi tính xong.
+\end{itemize}
+Dưới cả hai cách cập nhật, Value Iteration đều đảm bảo $V$ hội tụ về $V^*$. Sau khi tìm được $V^*$, ta dùng phương trình~\eqref{eq:pi_star} để suy ra chính sách tối ưu $\pi^*$.
+
+\subsubsection{Thuật toán Policy Iteration}
+% TODO: Bạn có thể bổ sung Algorithm 7 (Policy Iteration) từ trang 181 của CS229 vào đây:
+% 1. Khởi tạo ngẫu nhiên chính sách pi.
+% 2. Lặp cho đến khi hội tụ:
+%    (a) Policy evaluation: giải hệ phương trình tuyến tính (15.2 / Bellman cho pi cố định) để tìm V := V^pi.
+%    (b) Policy improvement: pi(s) := argmax_a sum_{s'} P_{sa}(s') V(s').
+
+\subsection{Khi chưa biết trước mô hình môi trường (Model-based vs. Model-free)}
+% TODO:
+% - Tóm tắt ý tưởng mục 15.3 CS229: Ước lượng P_{sa}(s') từ dữ liệu tương tác (đếm tần suất).
+% - Bổ sung tiểu mục thuật toán Q-learning (Model-free):
+%   Q(s, a) <- Q(s, a) + alpha * [r + gamma * max_{a'} Q(s', a') - Q(s, a)].
+
+% ====================================================================
+\section{Tài liệu tham khảo}
+\begin{itemize}
+    \item Andrew Ng \& Tengyu Ma, \textit{CS229 Lecture Notes -- Chapter 15: Reinforcement Learning}, Stanford University, Spring 2022.
+\end{itemize}
+
+\end{document}
