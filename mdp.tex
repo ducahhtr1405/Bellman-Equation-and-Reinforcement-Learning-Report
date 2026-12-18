@@ -46,7 +46,7 @@
 
     {\Large \textbf{BÀI TẬP GIỮA KỲ} \par}
     \vspace{0.35cm}
-    {\Large \textbf{Cơ sở toán học của Trí tuệ nhân tạo} \par}
+    {\Large \textbf{CƠ SỞ TOÁN HỌC CỦA TRÍ TUỆ NHÂN TẠO} \par}
     \vspace{0.35cm}
     {\Large \textbf{(2627I\_UET.AI2012\_2)} \par}
 
@@ -54,7 +54,8 @@
     \begin{tabular}{@{}l@{}}
         {\large Sinh viên: Trần Đức Anh} \\[6pt]
         {\large Lớp: K70A-AI2} \\[6pt]
-        {\large Mã sinh viên: 25022777}
+        {\large Mã sinh viên: 25022777} \\[6pt]
+        {\large Giảng viên hướng dẫn: PGS.TS. Trần Nam Trung}
     \end{tabular}
     \vspace*{1.5cm}
 \end{titlepage}
@@ -95,8 +96,7 @@ Mục tiêu trong Reinforcement Learning là chọn các hành động theo th�
 \]
 Lưu ý rằng phần thưởng ở bước thời gian $t$ bị chiết khấu bởi hệ số $\gamma^t$. Do đó, để tối đa hóa kỳ vọng trên, ta mong muốn thu được các phần thưởng dương càng sớm càng tốt (và trì hoãn các phần thưởng âm càng muộn càng tốt).
 
-\subsection{Chính sách ($\pi$) và Hàm giá trị ($V^\pi$, $V^*$)}
-Một \textbf{chính sách} (policy) là một hàm ánh xạ $\pi : S \mapsto A$ từ các trạng thái sang các hành động. Ta nói rằng mình đang \textit{thực thi} một chính sách $\pi$ nếu mỗi khi ở trạng thái $s$, ta chọn hành động $a = \pi(s)$.
+\subsection{Chính sách (\texorpdfstring{$\pi$}{pi}) và Hàm giá trị (\texorpdfstring{$V^\pi$, $V^*$}{V\textasciicircum pi, V*})}Một \textbf{chính sách} (policy) là một hàm ánh xạ $\pi : S \mapsto A$ từ các trạng thái sang các hành động. Ta nói rằng mình đang \textit{thực thi} một chính sách $\pi$ nếu mỗi khi ở trạng thái $s$, ta chọn hành động $a = \pi(s)$.
 
 \textbf{Hàm giá trị} (value function) đối với một chính sách $\pi$ được định nghĩa là:
 \[

@@ -1,0 +1,11 @@
+\babel@toc {vietnamese}{}\relax 
+\contentsline {section}{\numberline {1}Quá trình quyết định Markov (MDP) và Phương trình Bellman}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Định nghĩa Quá trình quyết định Markov (MDP)}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Chính sách ($\pi $) và Hàm giá trị ($V^\pi $, $V^*$)}{3}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Phương trình Bellman}{3}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Học tăng cường (Reinforcement Learning)}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Lặp giá trị (Value Iteration) và Lặp chính sách (Policy Iteration)}{3}{subsection.2.1}%
+\contentsline {subsubsection}{\numberline {2.1.1}Thuật toán Value Iteration}{4}{subsubsection.2.1.1}%
+\contentsline {subsubsection}{\numberline {2.1.2}Thuật toán Policy Iteration}{4}{subsubsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.2}Khi chưa biết trước mô hình môi trường (Model-based vs. Model-free)}{4}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Tài liệu tham khảo}{4}{section.3}%
