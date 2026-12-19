@@ -67,7 +67,7 @@
 \section{Quá trình quyết định Markov (MDP) và Phương trình Bellman}
 
 \subsection{Định nghĩa Quá trình quyết định Markov (MDP)}
-Một \textbf{Quá trình quyết định Markov} (Markov Decision Process -- MDP) là một bộ gồm 5 thành phần $(S, A, \{P_{sa}\}, \gamma, R)$, trong đó:
+Một quá trình quyết định Markov (Markov Decision Process -- MDP) là một bộ gồm 5 thành phần $(S, A, \{P_{sa}\}, \gamma, R)$, trong đó:
 \begin{itemize}
     \item $S$ là tập hợp các \textbf{trạng thái} (states).
     \item $A$ là tập hợp các \textbf{hành động} (actions).
@@ -76,12 +76,12 @@ Một \textbf{Quá trình quyết định Markov} (Markov Decision Process -- MD
     \item $R : S \times A \mapsto \mathbb{R}$ là \textbf{hàm phần thưởng} (reward function). Đôi khi phần thưởng được viết đơn giản hơn là một hàm chỉ phụ thuộc vào trạng thái, $R : S \mapsto \mathbb{R}$.
 \end{itemize}
 
-\noindent\textbf{Động học của MDP:} Quá trình bắt đầu tại một trạng thái ban đầu $s_0$. Ta chọn một hành động $a_0 \in A$ để thực hiện trong MDP. Kết quả là trạng thái của hệ thống chuyển ngẫu nhiên sang một trạng thái tiếp theo $s_1 \sim P_{s_0 a_0}$. Sau đó, ta tiếp tục chọn hành động $a_1 \in A$, hệ thống chuyển sang trạng thái $s_2 \sim P_{s_1 a_1}$, và cứ tiếp tục như vậy:
+\noindent\textbf{Động lực học của MDP:} Quá trình bắt đầu tại một trạng thái ban đầu $s_0$. Ta chọn một hành động $a_0 \in A$ để thực hiện trong MDP. Kết quả là trạng thái của hệ thống chuyển ngẫu nhiên sang một trạng thái tiếp theo $s_1 \sim P_{s_0 a_0}$. Sau đó, ta tiếp tục chọn hành động $a_1 \in A$, hệ thống chuyển sang trạng thái $s_2 \sim P_{s_1 a_1}$, và cứ tiếp tục như vậy:
 \[
     s_0 \xrightarrow{a_0} s_1 \xrightarrow{a_1} s_2 \xrightarrow{a_2} s_3 \xrightarrow{a_3} \cdots
 \]
 
-Trên đường đi qua các trạng thái $s_0, s_1, s_2, \dots$ với các hành động $a_0, a_1, a_2, \dots$, tổng phần thưởng chiết khấu (payoff) mà chúng ta nhận được là:
+Trên đường đi qua các trạng thái $s_0, s_1, s_2, \dots$ với các hành động $a_0, a_1, a_2, \dots$, tổng phần thưởng chiết khấu mà chúng ta nhận được là:
 \[
     R(s_0, a_0) + \gamma R(s_1, a_1) + \gamma^2 R(s_2, a_2) + \cdots
 \]
@@ -90,13 +90,13 @@ Hoặc nếu viết hàm phần thưởng chỉ phụ thuộc vào trạng thái
     R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots
 \]
 
-Mục tiêu trong Reinforcement Learning là chọn các hành động theo thời gian sao cho tối đa hóa \textbf{kỳ vọng} của tổng phần thưởng chiết khấu:
+Mục tiêu của ta trong Reinforcement Learning là chọn các hành động theo thời gian để tối đa hóa kỳ vọng của tổng phần thưởng chiết khấu:
 \[
     \mathbb{E}\left[ R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots \right].
 \]
-Lưu ý rằng phần thưởng ở bước thời gian $t$ bị chiết khấu bởi hệ số $\gamma^t$. Do đó, để tối đa hóa kỳ vọng trên, ta mong muốn thu được các phần thưởng dương càng sớm càng tốt (và trì hoãn các phần thưởng âm càng muộn càng tốt).
+Lưu ý phần thưởng ở bước thời gian $t$ bị chiết khấu bởi hệ số $\gamma^t$. Do đó, để tối đa hóa kỳ vọng trên, ta mong muốn thu được các phần thưởng dương càng sớm càng tốt (và trì hoãn các phần thưởng âm càng muộn càng tốt).
 
-\subsection{Chính sách (\texorpdfstring{$\pi$}{pi}) và Hàm giá trị (\texorpdfstring{$V^\pi$, $V^*$}{V\textasciicircum pi, V*})}Một \textbf{chính sách} (policy) là một hàm ánh xạ $\pi : S \mapsto A$ từ các trạng thái sang các hành động. Ta nói rằng mình đang \textit{thực thi} một chính sách $\pi$ nếu mỗi khi ở trạng thái $s$, ta chọn hành động $a = \pi(s)$.
+\subsection{Chính sách (\texorpdfstring{$\pi$}{pi}) và Hàm giá trị (\texorpdfstring{$V^\pi$, $V^*$}{V\textasciicircum pi, V*})}Một \textbf{chính sách} (policy) là một hàm ánh xạ $\pi : S \mapsto A$ từ các trạng thái sang các hành động. Ta nói rằng mình đang thực thi một chính sách $\pi$ nếu mỗi khi ở trạng thái $s$, ta chọn hành động $a = \pi(s)$.
 
 \textbf{Hàm giá trị} (value function) đối với một chính sách $\pi$ được định nghĩa là:
 \[
@@ -111,7 +111,7 @@ Tức là, $V^\pi(s)$ là tổng phần thưởng chiết khấu kỳ vọng thu
 Đây là tổng phần thưởng chiết khấu kỳ vọng lớn nhất có thể đạt được khi bắt đầu từ trạng thái $s$ trên mọi chính sách $\pi$.
 
 \subsection{Phương trình Bellman}
-Với một chính sách $\pi$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman} (Bellman equations):
+Với một chính sách $\pi$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman} (Bellman equation):
 \begin{equation}
     V^\pi(s) = R(s) + \gamma \sum_{s' \in S} P_{s\pi(s)}(s') V^\pi(s'). \label{eq:bellman_pi}
 \end{equation}
