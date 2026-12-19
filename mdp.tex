@@ -76,6 +76,11 @@ Một quá trình quyết định Markov (Markov Decision Process -- MDP) là m�
     \item $R : S \times A \mapsto \mathbb{R}$ là \textbf{hàm phần thưởng} (reward function). Đôi khi phần thưởng được viết đơn giản hơn là một hàm chỉ phụ thuộc vào trạng thái, $R : S \mapsto \mathbb{R}$.
 \end{itemize}
 
+\noindent\textbf{Tính chất Markov:} Tính chất Markov phát biểu rằng trạng thái hiện tại chứa đầy đủ thông tin cần thiết để dự đoán phân phối xác suất của trạng thái tiếp theo khi biết hành động được thực hiện. Nói cách khác, trạng thái tương lai chỉ phụ thuộc vào trạng thái hiện tại và hành động hiện tại, không phụ thuộc trực tiếp vào toàn bộ lịch sử trước đó:
+\[
+    P(S_{t+1} \mid S_t, A_t, S_{t-1}, \ldots) = P(S_{t+1} \mid S_t, A_t).
+\]
+
 \noindent\textbf{Động lực học của MDP:} Quá trình bắt đầu tại một trạng thái ban đầu $s_0$. Ta chọn một hành động $a_0 \in A$ để thực hiện trong MDP. Kết quả là trạng thái của hệ thống chuyển ngẫu nhiên sang một trạng thái tiếp theo $s_1 \sim P_{s_0 a_0}$. Sau đó, ta tiếp tục chọn hành động $a_1 \in A$, hệ thống chuyển sang trạng thái $s_2 \sim P_{s_1 a_1}$, và cứ tiếp tục như vậy:
 \[
     s_0 \xrightarrow{a_0} s_1 \xrightarrow{a_1} s_2 \xrightarrow{a_2} s_3 \xrightarrow{a_3} \cdots
@@ -89,6 +94,7 @@ Hoặc nếu viết hàm phần thưởng chỉ phụ thuộc vào trạng thái
 \[
     R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots
 \]
+Từ phần này trở đi, để đơn giản hóa cách trình bày, ta xét trường hợp hàm phần thưởng chỉ phụ thuộc vào trạng thái $s$.
 
 Mục tiêu của ta trong Reinforcement Learning là chọn các hành động theo thời gian để tối đa hóa kỳ vọng của tổng phần thưởng chiết khấu:
 \[
@@ -111,7 +117,7 @@ Tức là, $V^\pi(s)$ là tổng phần thưởng chiết khấu kỳ vọng thu
 Đây là tổng phần thưởng chiết khấu kỳ vọng lớn nhất có thể đạt được khi bắt đầu từ trạng thái $s$ trên mọi chính sách $\pi$.
 
 \subsection{Phương trình Bellman}
-Với một chính sách $\pi$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman} (Bellman equation):
+Với một chính sách $\pi$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman}:
 \begin{equation}
     V^\pi(s) = R(s) + \gamma \sum_{s' \in S} P_{s\pi(s)}(s') V^\pi(s'). \label{eq:bellman_pi}
 \end{equation}
@@ -167,11 +173,32 @@ Có hai cách để thực hiện bước cập nhật~\eqref{eq:vi_update}:
 Dưới cả hai cách cập nhật, Value Iteration đều đảm bảo $V$ hội tụ về $V^*$. Sau khi tìm được $V^*$, ta dùng phương trình~\eqref{eq:pi_star} để suy ra chính sách tối ưu $\pi^*$.
 
 \subsubsection{Thuật toán Policy Iteration}
-% TODO: Bạn có thể bổ sung Algorithm 7 (Policy Iteration) từ trang 181 của CS229 vào đây:
-% 1. Khởi tạo ngẫu nhiên chính sách pi.
-% 2. Lặp cho đến khi hội tụ:
-%    (a) Policy evaluation: giải hệ phương trình tuyến tính (15.2 / Bellman cho pi cố định) để tìm V := V^pi.
-%    (b) Policy improvement: pi(s) := argmax_a sum_{s'} P_{sa}(s') V(s').
+Một thuật toán thay thế để tìm chính sách tối ưu cho MDP là \textbf{Policy Iteration} (lặp chính sách), được trình bày trong Thuật toán~\ref{alg:policy_iteration}.
+
+\begin{algorithm}[H]
+\caption{Policy Iteration}
+\label{alg:policy_iteration}
+\begin{algorithmic}[1]
+    \State Khởi tạo ngẫu nhiên một chính sách $\pi$.
+    \Repeat
+        \State \textbf{Đánh giá chính sách (Policy evaluation):} Đặt $V := V^\pi$.
+        \State \textbf{Cải thiện chính sách (Policy improvement):} Với mọi trạng thái $s \in S$, cập nhật:
+        \begin{equation}
+            \pi(s) := \arg\max_{a \in A} \sum_{s' \in S} P_{sa}(s') V(s'). \label{eq:pi_update}
+        \end{equation}
+    \Until{hội tụ}
+\end{algorithmic}
+\end{algorithm}
+
+Trong mỗi vòng lặp, thuật toán lặp đi lặp lại hai bước chính:
+\begin{enumerate}
+    \item \textbf{Đánh giá chính sách (Policy evaluation):} Tìm hàm giá trị $V^\pi$ tương ứng với chính sách $\pi$ hiện tại. Lưu ý rằng với $\pi$ cố định, phương trình Bellman~\eqref{eq:bellman_pi} là một hệ gồm $|S|$ phương trình tuyến tính với $|S|$ ẩn số (là các giá trị $V^\pi(s)$ ứng với mỗi $s \in S$). Do đó, ta có thể giải trực tiếp hệ phương trình tuyến tính này để thu được $V^\pi$.
+    \item \textbf{Cải thiện chính sách (Policy improvement):} Cập nhật chính sách $\pi$ theo công thức~\eqref{eq:pi_update}, tức là chọn hành động tham lam (greedy) đối với hàm giá trị $V = V^\pi$ vừa tính được. (Cũng có thể coi $V$ trong bước này là giá trị ước lượng của $V^*$, và công thức~\eqref{eq:pi_update} cập nhật $\pi$ thành chính sách tốt hơn tương ứng với $V$.)
+\end{enumerate}
+
+Dưới thuật toán Policy Iteration, $V$ sẽ hội tụ về $V^*$ và $\pi$ sẽ hội tụ về chính sách tối ưu $\pi^*$.
+
+\noindent\textbf{So sánh nhanh giữa Value Iteration và Policy Iteration:} Cả hai thuật toán đều có thể được sử dụng để tìm $\pi^*$ và $V^*$. Trong thực tế, với các MDP có kích thước nhỏ, Policy Iteration thường có tốc độ thực thi rất nhanh và hội tụ sau ít vòng lặp hơn. Tuy nhiên, với các MDP có không gian trạng thái rất lớn ($|S|$ lớn), việc giải hệ $|S|$ phương trình tuyến tính ở bước đánh giá chính sách trở nên tốn kém về mặt tính toán, do đó Value Iteration thường được ưu tiên hơn.
 
 \subsection{Khi chưa biết trước mô hình môi trường (Model-based vs. Model-free)}
 % TODO:

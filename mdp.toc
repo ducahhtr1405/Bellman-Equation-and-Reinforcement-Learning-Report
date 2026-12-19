@@ -7,5 +7,5 @@
 \contentsline {subsection}{\numberline {2.1}Lặp giá trị (Value Iteration) và Lặp chính sách (Policy Iteration)}{3}{subsection.2.1}%
 \contentsline {subsubsection}{\numberline {2.1.1}Thuật toán Value Iteration}{4}{subsubsection.2.1.1}%
 \contentsline {subsubsection}{\numberline {2.1.2}Thuật toán Policy Iteration}{4}{subsubsection.2.1.2}%
-\contentsline {subsection}{\numberline {2.2}Khi chưa biết trước mô hình môi trường (Model-based vs. Model-free)}{4}{subsection.2.2}%
-\contentsline {section}{\numberline {3}Tài liệu tham khảo}{4}{section.3}%
+\contentsline {subsection}{\numberline {2.2}Khi chưa biết trước mô hình môi trường (Model-based vs. Model-free)}{5}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Tài liệu tham khảo}{5}{section.3}%
