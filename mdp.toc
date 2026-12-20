@@ -1,11 +1,20 @@
 \babel@toc {vietnamese}{}\relax 
-\contentsline {section}{\numberline {1}Quá trình quyết định Markov (MDP) và Phương trình Bellman}{2}{section.1}%
-\contentsline {subsection}{\numberline {1.1}Định nghĩa Quá trình quyết định Markov (MDP)}{2}{subsection.1.1}%
-\contentsline {subsection}{\numberline {1.2}Chính sách ($\pi $) và Hàm giá trị ($V^\pi $, $V^*$)}{3}{subsection.1.2}%
-\contentsline {subsection}{\numberline {1.3}Phương trình Bellman}{3}{subsection.1.3}%
-\contentsline {section}{\numberline {2}Học tăng cường (Reinforcement Learning)}{3}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Lặp giá trị (Value Iteration) và Lặp chính sách (Policy Iteration)}{3}{subsection.2.1}%
-\contentsline {subsubsection}{\numberline {2.1.1}Thuật toán Value Iteration}{4}{subsubsection.2.1.1}%
-\contentsline {subsubsection}{\numberline {2.1.2}Thuật toán Policy Iteration}{4}{subsubsection.2.1.2}%
-\contentsline {subsection}{\numberline {2.2}Khi chưa biết trước mô hình môi trường (Model-based vs. Model-free)}{5}{subsection.2.2}%
-\contentsline {section}{\numberline {3}Tài liệu tham khảo}{5}{section.3}%
+\contentsline {section}{Thống nhất ký hiệu}{2}{section*.2}%
+\contentsline {section}{\numberline {1}Quá trình quyết định Markov (MDP) và Phương trình Bellman}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Định nghĩa MDP và tính chất Markov}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Agent, chính sách và hàm giá trị}{4}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Phương trình Bellman}{5}{subsection.1.3}%
+\contentsline {subsubsection}{\numberline {1.3.1}Bellman Equation}{5}{subsubsection.1.3.1}%
+\contentsline {subsubsection}{\numberline {1.3.2}Bellman Optimality Equation}{6}{subsubsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.4}Hàm giá trị hành động và chính sách tối ưu}{6}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Học tăng cường (Reinforcement Learning)}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Khái niệm và cơ chế hoạt động}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Giải MDP bằng Dynamic Programming}{7}{subsection.2.2}%
+\contentsline {subsubsection}{\numberline {2.2.1}Value Iteration}{8}{subsubsection.2.2.1}%
+\contentsline {subsubsection}{\numberline {2.2.2}Policy Iteration}{9}{subsubsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.3}Model-based và Model-free Reinforcement Learning}{10}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Q-learning}{11}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Exploration và Exploitation}{12}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Ví dụ minh họa: Bài toán Gridworld}{12}{subsection.2.6}%
+\contentsline {section}{\numberline {3}Kết luận}{14}{section.3}%
+\contentsline {section}{\numberline {4}Tài liệu tham khảo}{14}{section.4}%

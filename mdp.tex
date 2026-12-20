@@ -8,12 +8,16 @@
 \usepackage{geometry}
 \geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
 
-% Gói hiển thị mã giả thuật toán (giống Algorithm 6 trong CS229)
+% Bảng đẹp chuẩn học thuật
+\usepackage{booktabs}
+\usepackage{array}
+
+% Gói hiển thị mã giả thuật toán
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{calc}
+\usetikzlibrary{calc, arrows.meta, positioning, shapes.geometric}
 
 % Liên kết mục lục
 \usepackage[colorlinks=true, linkcolor=blue, citecolor=blue]{hyperref}
@@ -64,151 +68,578 @@
 \newpage
 
 % ====================================================================
+\section*{Thống nhất ký hiệu}
+\addcontentsline{toc}{section}{Thống nhất ký hiệu}
+
+Các chữ cái \textbf{in hoa} thường được dùng cho biến ngẫu nhiên, tập hợp và các hàm giá trị. Các chữ cái \textbf{in thường} thường được dùng cho giá trị cụ thể của biến ngẫu nhiên và các hàm vô hướng.
+
+\vspace{0.5em}
+{\small
+\renewcommand{\arraystretch}{1.03}
+\noindent\begin{tabular}{@{}p{2.6cm} p{12.8cm}@{}}
+$s$ & trạng thái hiện tại \\
+$s'$ & trạng thái kế tiếp \\
+$a$ & hành động thực hiện tại trạng thái $s$ \\
+$a'$ & hành động xét tại trạng thái kế tiếp $s'$ \\
+$S$ & tập hợp tất cả các trạng thái \\
+$A$ & tập hợp tất cả các hành động \\
+$A(s)$ & tập hợp các hành động hợp lệ tại trạng thái $s$ \\[6pt]
+
+$t$ & bước thời gian rời rạc ($t = 0, 1, 2, \dots$) \\
+$S_t$ & biến ngẫu nhiên chỉ trạng thái tại bước thời gian $t$ \\
+$A_t$ & biến ngẫu nhiên chỉ hành động được chọn tại bước thời gian $t$ \\
+$R_{t+1}$ & phần thưởng môi trường phản hồi ở bước $t + 1$ (ứng với $S_t, A_t$) \\
+$H_t$ & lịch sử tương tác đến bước $t$: $H_t = (S_0, A_0, R_1, \dots, S_t)$ \\
+$G_t$ & tổng phần thưởng chiết khấu (return) tính từ bước $t$ \\
+$\gamma$ & hệ số chiết khấu ($\gamma \in [0, 1)$) \\[6pt]
+
+$\pi$ & chính sách, quy tắc ra quyết định \\
+$\pi(s)$ & hành động được chọn tại trạng thái $s$ theo chính sách \textit{xác định} $\pi$ \\
+$\pi(a \mid s)$ & xác suất chọn hành động $a$ tại trạng thái $s$ theo chính sách \textit{ngẫu nhiên} $\pi$ \\
+$\pi^*$ & chính sách tối ưu \\
+$P(s' \mid s, a)$ & xác suất chuyển sang trạng thái $s'$ khi ở $s$ và thực hiện hành động $a$ \\
+$r(s, a)$ & phần thưởng tức thời kỳ vọng khi ở $s$ và thực hiện hành động $a$ \\
+$\hat{P}(s' \mid s, a)$ & ước lượng xác suất chuyển trạng thái trong Model-based RL \\
+$\hat{r}(s, a)$ & ước lượng hàm phần thưởng trong Model-based RL \\[6pt]
+
+$V^\pi(s)$ & giá trị của trạng thái $s$ dưới chính sách $\pi$ (kỳ vọng của tổng phần thưởng chiết khấu) \\
+$V^*(s)$ & giá trị tối ưu của trạng thái $s$ \\
+$Q^\pi(s, a)$ & giá trị khi thực hiện hành động $a$ tại trạng thái $s$ rồi theo chính sách $\pi$ \\
+$Q^*(s, a)$ & giá trị tối ưu của cặp trạng thái -- hành động $(s, a)$ \\
+$Q(s, a)$ & ước lượng (bảng giá trị) của $Q^*(s, a)$ trong Q-learning \\
+$\mathcal{T}$ & toán tử tối ưu Bellman (Bellman optimality operator) \\
+$\Delta$ & sai số thay đổi lớn nhất $\max_{s \in S} |V_{k+1}(s) - V_k(s)|$ \\
+$\varepsilon$ & ngưỡng dừng thuật toán Value Iteration ($\varepsilon > 0$) \\[6pt]
+
+$\alpha$ & tốc độ học (learning rate) \\
+$\delta$ & sai số khác biệt thời gian (TD error) \\
+$\epsilon$ & xác suất khám phá ngẫu nhiên trong chiến lược $\epsilon$-greedy ($\epsilon \in [0, 1]$) \\
+\end{tabular}
+}
+
+\newpage
+
+% ====================================================================
 \section{Quá trình quyết định Markov (MDP) và Phương trình Bellman}
 
-\subsection{Định nghĩa Quá trình quyết định Markov (MDP)}
-Một quá trình quyết định Markov (Markov Decision Process -- MDP) là một bộ gồm 5 thành phần $(S, A, \{P_{sa}\}, \gamma, R)$, trong đó:
+\subsection{Định nghĩa MDP và tính chất Markov}
+Một quá trình quyết định Markov (Markov Decision Process -- MDP) là một bộ gồm 5 thành phần $(S, A, P, r, \gamma)$, trong đó:
 \begin{itemize}
     \item $S$ là tập hợp các \textbf{trạng thái} (states).
-    \item $A$ là tập hợp các \textbf{hành động} (actions).
-    \item $P_{sa}$ là phân phối \textbf{xác suất chuyển trạng thái}. Với mỗi trạng thái $s \in S$ và hành động $a \in A$, $P_{sa}$ là một phân phối xác suất trên không gian trạng thái $S$. Nói cách khác, $P_{sa}(s')$ cho biết xác suất chúng ta sẽ chuyển sang trạng thái $s'$ khi đang ở trạng thái $s$ và thực hiện hành động $a$.
-    \item $\gamma \in [0, 1)$ được gọi là \textbf{hệ số chiết khấu} (discount factor).
-    \item $R : S \times A \mapsto \mathbb{R}$ là \textbf{hàm phần thưởng} (reward function). Đôi khi phần thưởng được viết đơn giản hơn là một hàm chỉ phụ thuộc vào trạng thái, $R : S \mapsto \mathbb{R}$.
+    \item $A$ là tập hợp các \textbf{hành động} (actions). Với mỗi trạng thái $s \in S$, ta ký hiệu $A(s) \subseteq A$ là tập các hành động hợp lệ có thể thực hiện tại $s$.
+    \item $P$ là hàm \textbf{xác suất chuyển trạng thái}. Với mỗi trạng thái $s \in S$ và hành động $a \in A(s)$, giá trị $P(s' \mid s, a)$ (ký hiệu tương đương là $P_{sa}(s')$) cho biết xác suất hệ thống chuyển sang trạng thái $s' \in S$ khi đang ở trạng thái $s$ và thực hiện hành động $a$, thỏa mãn:
+    \[
+        P(s' \mid s, a) \ge 0 \quad \text{và} \quad \sum_{s' \in S} P(s' \mid s, a) = 1.
+    \]
+    \item $r : S \times A \mapsto \mathbb{R}$ là \textbf{hàm phần thưởng} (reward function), cho biết phần thưởng tức thời kỳ vọng $r(s, a)$ nhận được khi đang ở trạng thái $s$ và thực hiện hành động $a$. (Trường hợp phần thưởng chỉ phụ thuộc vào trạng thái viết là $R(s)$). Trong bài ta thống nhất sử dụng ký hiệu $r(s, a)$ và $P(s' \mid s, a)$ để đảm bảo tính nhất quán.
+    \item $\gamma \in [0, 1)$ được gọi là \textbf{hệ số chiết khấu} (discount factor), thể hiện mức độ ưu tiên phần thưởng gần so với phần thưởng xa trong tương lai.
 \end{itemize}
 
-\noindent\textbf{Tính chất Markov:} Tính chất Markov phát biểu rằng trạng thái hiện tại chứa đầy đủ thông tin cần thiết để dự đoán phân phối xác suất của trạng thái tiếp theo khi biết hành động được thực hiện. Nói cách khác, trạng thái tương lai chỉ phụ thuộc vào trạng thái hiện tại và hành động hiện tại, không phụ thuộc trực tiếp vào toàn bộ lịch sử trước đó:
+\noindent\textbf{Tính chất Markov (Markov Property):} Tính chất Markov phát biểu rằng trạng thái hiện tại chứa đầy đủ thông tin cần thiết để dự đoán phân phối xác suất của trạng thái tiếp theo khi biết hành động được thực hiện. Nói cách khác, trạng thái tương lai chỉ phụ thuộc vào trạng thái hiện tại và hành động hiện tại, không phụ thuộc trực tiếp vào toàn bộ lịch sử trước đó:
 \[
-    P(S_{t+1} \mid S_t, A_t, S_{t-1}, \ldots) = P(S_{t+1} \mid S_t, A_t).
+    P(S_{t+1} \mid S_t, A_t, S_{t-1}, A_{t-1}, \ldots) = P(S_{t+1} \mid S_t, A_t).
 \]
 
-\noindent\textbf{Động lực học của MDP:} Quá trình bắt đầu tại một trạng thái ban đầu $s_0$. Ta chọn một hành động $a_0 \in A$ để thực hiện trong MDP. Kết quả là trạng thái của hệ thống chuyển ngẫu nhiên sang một trạng thái tiếp theo $s_1 \sim P_{s_0 a_0}$. Sau đó, ta tiếp tục chọn hành động $a_1 \in A$, hệ thống chuyển sang trạng thái $s_2 \sim P_{s_1 a_1}$, và cứ tiếp tục như vậy:
+\noindent\textbf{Động lực học của MDP:} Quá trình bắt đầu tại một trạng thái ban đầu $S_0 = s_0$. Ở mỗi bước thời gian $t = 0, 1, 2, \dots$, khi ở trạng thái $S_t$, ta chọn hành động $A_t \in A(S_t)$, nhận phần thưởng tức thời $R_{t+1}$ (với kỳ vọng $r(S_t, A_t)$) và hệ thống chuyển ngẫu nhiên sang trạng thái kế tiếp $S_{t+1} \sim P(\cdot \mid S_t, A_t)$:
 \[
     s_0 \xrightarrow{a_0} s_1 \xrightarrow{a_1} s_2 \xrightarrow{a_2} s_3 \xrightarrow{a_3} \cdots
 \]
-
-Trên đường đi qua các trạng thái $s_0, s_1, s_2, \dots$ với các hành động $a_0, a_1, a_2, \dots$, tổng phần thưởng chiết khấu mà chúng ta nhận được là:
+Dọc theo quỹ đạo trạng thái -- hành động này, tổng phần thưởng chiết khấu (discounted return) thu được là:
 \[
-    R(s_0, a_0) + \gamma R(s_1, a_1) + \gamma^2 R(s_2, a_2) + \cdots
+    G_0 = r(s_0, a_0) + \gamma r(s_1, a_1) + \gamma^2 r(s_2, a_2) + \cdots = \sum_{t=0}^{\infty} \gamma^t r(s_t, a_t).
 \]
-Hoặc nếu viết hàm phần thưởng chỉ phụ thuộc vào trạng thái:
+Mục tiêu của bài toán ra quyết định tuần tự là lựa chọn các hành động theo thời gian sao cho tối đa hóa kỳ vọng của tổng phần thưởng chiết khấu:
 \[
-    R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots
+    \mathbb{E}\left[ \sum_{t=0}^{\infty} \gamma^t r(S_t, A_t) \right].
 \]
-Từ phần này trở đi, để đơn giản hóa cách trình bày, ta xét trường hợp hàm phần thưởng chỉ phụ thuộc vào trạng thái $s$.
+Do $0 \le \gamma < 1$, phần thưởng ở bước thời gian $t$ được nhân với hệ số $\gamma^t$ giảm dần theo $t$. Điều này vừa đảm bảo chuỗi tổng hội tụ, vừa khuyến khích tác tử thu về phần thưởng dương càng sớm càng tốt và trì hoãn phần thưởng âm càng muộn càng tốt.
 
-Mục tiêu của ta trong Reinforcement Learning là chọn các hành động theo thời gian để tối đa hóa kỳ vọng của tổng phần thưởng chiết khấu:
+\subsection{Agent, chính sách và hàm giá trị}
+Trong cơ chế tương tác của Học tăng cường và MDP, hệ thống gồm hai thực thể chính trao đổi thông tin theo từng bước thời gian rời rạc $t = 0, 1, 2, \dots$:
+\begin{itemize}
+    \item \textbf{Tác tử (Agent):} thực thể học hỏi và đưa ra quyết định. Tại bước $t$, tác tử quan sát trạng thái $S_t$ và lựa chọn hành động $A_t$ dựa trên chính sách của mình.
+    \item \textbf{Môi trường (Environment):} thế giới bên ngoài mà tác tử tương tác. Sau khi nhận hành động $A_t$, môi trường chuyển sang trạng thái mới $S_{t+1}$ theo xác suất $P(S_{t+1} \mid S_t, A_t)$ và phản hồi phần thưởng $R_{t+1}$.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=2.5cm,
+    box/.style={
+        rectangle, rounded corners=4pt, draw=black!80, thick,
+        minimum width=3.4cm, minimum height=1.35cm, align=center,
+        fill=blue!6
+    },
+    envbox/.style={
+        rectangle, rounded corners=4pt, draw=black!80, thick,
+        minimum width=3.4cm, minimum height=1.35cm, align=center,
+        fill=green!6
+    }
+]
+    \node[box] (agent) {\textbf{Agent}};
+    \node[envbox, below=2.1cm of agent] (env) {\textbf{Environment}};
+
+    % Action arrow: Agent -> Environment (right side)
+    \draw[->, thick] (agent.east) -- ++(2.2, 0) |- node[pos=0.25, right, align=left] {Hành động $A_t$} (env.east);
+
+    % State & Reward arrow: Environment -> Agent (left side)
+    \draw[->, thick] (env.west) -- ++(-2.2, 0) |- node[pos=0.25, left, align=right] {Trạng thái mới $S_{t+1}$ \\ Phần thưởng $R_{t+1}$} (agent.west);
+
+\end{tikzpicture}
+\caption{Mô hình vòng lặp tương tác giữa Agent và Environment trong MDP/RL.}
+\label{fig:agent_env}
+\end{figure}
+
+\noindent\textbf{Các loại chính sách (Policy):} Chính sách là quy tắc giúp Agent quyết định hành động cần thực hiện. Tùy thuộc vào thông tin đầu vào và tính ngẫu nhiên, ta phân biệt ba loại chính sách như trong Bảng~\ref{tab:policy_types}.
+
+\begin{table}[H]
+\centering
+\caption{Phân loại các chính sách ra quyết định trong MDP.}
+\label{tab:policy_types}
+\begin{tabular}{@{}p{4.0cm} c p{7.2cm}@{}}
+\toprule
+\textbf{Loại chính sách} & \textbf{Ký hiệu} & \textbf{Ý nghĩa} \\
+\midrule
+Chính sách tổng quát & $\rho_t(a \mid H_t)$ & Phân phối xác suất chọn hành động $a$ tại bước $t$, có thể phụ thuộc toàn bộ lịch sử tương tác $H_t = (S_0, A_0, R_1, \dots, S_t)$. \\
+\midrule
+Chính sách Markov dừng & $\pi(a \mid s)$ & Phân phối xác suất chọn hành động $a$ chỉ phụ thuộc vào trạng thái hiện tại $s$ và không đổi theo thời gian $t$, với $\sum_{a \in A(s)} \pi(a \mid s) = 1$. \\
+\midrule
+Chính sách xác định & $\pi(s)$ & Ánh xạ $\pi : S \mapsto A$ chọn một hành động cụ thể $a = \pi(s)$ tại mỗi trạng thái $s$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textit{} Nhờ tính chất Markov, đối với MDP vô hạn có chiết khấu luôn tồn tại chính sách tối ưu nằm trong lớp chính sách Markov dừng (thậm chí xác định), nên ta không cần xét lịch sử đầy đủ $H_t$. Hơn nữa, \textbf{chính sách xác định} $\pi(s)$ là một trường hợp đặc biệt của \textbf{chính sách ngẫu nhiên} $\pi(a \mid s)$ khi xác suất được dồn hoàn toàn vào một hành động duy nhất:
 \[
-    \mathbb{E}\left[ R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots \right].
+    \pi(a \mid s) =
+    \begin{cases}
+        1, & \text{nếu } a = \pi(s), \\
+        0, & \text{nếu } a \ne \pi(s).
+    \end{cases}
 \]
-Lưu ý phần thưởng ở bước thời gian $t$ bị chiết khấu bởi hệ số $\gamma^t$. Do đó, để tối đa hóa kỳ vọng trên, ta mong muốn thu được các phần thưởng dương càng sớm càng tốt (và trì hoãn các phần thưởng âm càng muộn càng tốt).
 
-\subsection{Chính sách (\texorpdfstring{$\pi$}{pi}) và Hàm giá trị (\texorpdfstring{$V^\pi$, $V^*$}{V\textasciicircum pi, V*})}Một \textbf{chính sách} (policy) là một hàm ánh xạ $\pi : S \mapsto A$ từ các trạng thái sang các hành động. Ta nói rằng mình đang thực thi một chính sách $\pi$ nếu mỗi khi ở trạng thái $s$, ta chọn hành động $a = \pi(s)$.
-
-\textbf{Hàm giá trị} (value function) đối với một chính sách $\pi$ được định nghĩa là:
+\noindent\textbf{Hàm giá trị trạng thái (State-value function):} Với một chính sách $\pi$, hàm giá trị $V^\pi(s)$ đo lường tổng phần thưởng chiết khấu kỳ vọng thu được khi bắt đầu tại trạng thái $s$ và hành động theo chính sách $\pi$:
 \[
-    V^\pi(s) = \mathbb{E}\left[ R(s_0) + \gamma R(s_1) + \gamma^2 R(s_2) + \cdots \mid s_0 = s, \pi \right].
+    V^\pi(s) = \mathbb{E}_\pi\left[ \sum_{t=0}^{\infty} \gamma^t r(S_t, A_t) \;\middle|\; S_0 = s \right].
 \]
-Tức là, $V^\pi(s)$ là tổng phần thưởng chiết khấu kỳ vọng thu được khi bắt đầu tại trạng thái $s$ và hành động theo chính sách $\pi$.
-
-\textbf{Hàm giá trị tối ưu} (optimal value function) được định nghĩa là:
+\textbf{Hàm giá trị tối ưu (Optimal state-value function)} là giá trị lớn nhất có thể đạt được tại trạng thái $s$ xét trên mọi chính sách $\pi$:
 \begin{equation}
-    V^*(s) = \max_{\pi} V^\pi(s). \label{eq:v_star_def}
+    V^*(s) = \max_{\pi} V^\pi(s), \quad \forall s \in S. \label{eq:v_star_def}
 \end{equation}
-Đây là tổng phần thưởng chiết khấu kỳ vọng lớn nhất có thể đạt được khi bắt đầu từ trạng thái $s$ trên mọi chính sách $\pi$.
 
 \subsection{Phương trình Bellman}
-Với một chính sách $\pi$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman}:
+Phương trình Bellman biểu diễn mối quan hệ đệ quy giữa giá trị của trạng thái hiện tại và giá trị của các trạng thái kế tiếp, là nền tảng toán học để đánh giá chính sách và tìm chính sách tối ưu.
+
+\subsubsection{Bellman Equation}
+Với một chính sách Markov dừng $\pi(a \mid s)$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman} (Bellman Equation):
 \begin{equation}
-    V^\pi(s) = R(s) + \gamma \sum_{s' \in S} P_{s\pi(s)}(s') V^\pi(s'). \label{eq:bellman_pi}
+    \boxed{
+        V^\pi(s) = \sum_{a \in A(s)} \pi(a \mid s) \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V^\pi(s') \right]
+    }
+    \label{eq:bellman_exp}
 \end{equation}
-Phương trình này phát biểu rằng tổng phần thưởng chiết khấu kỳ vọng $V^\pi(s)$ khi bắt đầu từ $s$ gồm hai số hạng:
+Phương trình~\eqref{eq:bellman_exp} chứa \textbf{hai lần lấy kỳ vọng} lồng nhau:
 \begin{enumerate}
-    \item Phần thưởng tức thời $R(s)$ nhận được khi vừa bắt đầu ở trạng thái $s$.
-    \item Kỳ vọng của tổng phần thưởng chiết khấu trong tương lai bắt đầu từ trạng thái kế tiếp $s' \sim P_{s\pi(s)}$.
+    \item \textbf{Kỳ vọng ngoài (theo hành động):} lấy trung bình có trọng số theo xác suất chọn hành động $a \sim \pi(\cdot \mid s)$ của chính sách $\pi$.
+    \item \textbf{Kỳ vọng trong (theo trạng thái chuyển tiếp):} với mỗi hành động $a$ đã chọn, cộng phần thưởng tức thời $r(s, a)$ với giá trị chiết khấu kỳ vọng $\gamma \sum_{s' \in S} P(s' \mid s, a) V^\pi(s')$ trên các trạng thái kế tiếp $s' \sim P(\cdot \mid s, a)$.
 \end{enumerate}
 
-Tương tự, phương trình Bellman cho \textbf{hàm giá trị tối ưu} $V^*$ là:
+Trong trường hợp đặc biệt khi $\pi$ là \textbf{chính sách xác định} $\pi(s)$, phương trình~\eqref{eq:bellman_exp} thu gọn về:
 \begin{equation}
-    V^*(s) = R(s) + \max_{a \in A} \gamma \sum_{s' \in S} P_{sa}(s') V^*(s'). \label{eq:bellman_opt}
+    V^\pi(s) = r(s, \pi(s)) + \gamma \sum_{s' \in S} P(s' \mid s, \pi(s)) V^\pi(s'). \label{eq:bellman_exp_det}
 \end{equation}
-Từ $V^*$, ta định nghĩa \textbf{chính sách tối ưu} $\pi^* : S \mapsto A$ là chính sách đạt giá trị lớn nhất trong phương trình~\eqref{eq:bellman_opt}:
+Nếu $r(s, a)$ chỉ phụ thuộc vào trạng thái $s$ (viết thành $R(s)$), ta có thể viết được dưới dạng: $V^\pi(s) = R(s) + \gamma \sum_{s' \in S} P_{s\pi(s)}(s') V^\pi(s')$.
+
+\subsubsection{Bellman Optimality Equation}
+Thay vì lấy trung bình theo một chính sách $\pi$ cố định, hàm giá trị tối ưu $V^*$ luôn chọn hành động mang lại kỳ vọng lớn nhất. Do đó, $V^*$ thỏa mãn \textbf{phương trình tối ưu Bellman} (Bellman Optimality Equation):
 \begin{equation}
-    \pi^*(s) = \arg\max_{a \in A} \sum_{s' \in S} P_{sa}(s') V^*(s'). \label{eq:pi_star}
+    \boxed{
+        V^*(s) = \max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V^*(s') \right]
+    }
+    \label{eq:bellman_opt}
 \end{equation}
-Một tính chất quan trọng của MDP là tồn tại một chính sách $\pi^*$ tối ưu \textit{đồng thời} cho mọi trạng thái $s \in S$:
+Khác với hệ phương trình tuyến tính~\eqref{eq:bellman_exp}, phương trình~\eqref{eq:bellman_opt} là một hệ phương trình \textit{phi tuyến} (do xuất hiện toán tử $\max_{a \in A(s)}$), nên thường không thể giải trực tiếp bằng phép nghịch đảo ma trận mà cần đến các thuật toán lặp.
+
+\subsection{Hàm giá trị hành động và chính sách tối ưu}
+Bên cạnh hàm giá trị trạng thái $V(s)$, ta thường sử dụng \textbf{hàm giá trị hành động} (action-value function) $Q^\pi(s, a)$, biểu diễn tổng phần thưởng chiết khấu kỳ vọng khi bắt đầu ở trạng thái $s$, thực hiện hành động $a$, và sau đó tuân theo chính sách $\pi$:
+\begin{equation}
+    Q^\pi(s, a) = r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V^\pi(s'). \label{eq:q_pi}
+\end{equation}
+Tương tự, hàm giá trị hành động tối ưu $Q^*(s, a) = \max_\pi Q^\pi(s, a)$ thỏa mãn:
 \[
-    V^*(s) = V^{\pi^*}(s) \ge V^\pi(s) \quad \forall s \in S, \; \forall \pi.
+    Q^*(s, a) = r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V^*(s').
 \]
+Mối liên hệ trực tiếp giữa $V$ và $Q$ được thể hiện qua hai đẳng thức:
+\begin{align}
+    V^\pi(s) &= \sum_{a \in A(s)} \pi(a \mid s) Q^\pi(s, a), \label{eq:v_from_q} \\
+    V^*(s)   &= \max_{a \in A(s)} Q^*(s, a). \label{eq:vstar_from_qstar}
+\end{align}
+
+Từ hàm giá trị tối ưu $V^*$ (hoặc $Q^*$), \textbf{chính sách tối ưu} $\pi^*$ được xác định bằng cách chọn hành động đạt giá trị lớn nhất ở vế phải phương trình~\eqref{eq:bellman_opt}:
+\begin{equation}
+    \boxed{
+        \pi^*(s) \in \arg\max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V^*(s') \right] = \arg\max_{a \in A(s)} Q^*(s, a).
+    }
+    \label{eq:pi_star}
+\end{equation}
+Ký hiệu $\in$ được dùng thay cho $=$ vì có thể tồn tại nhiều hành động cùng đạt giá trị cực đại tại trạng thái $s$. Hơn nữa, ta có tính chất quan trọng của MDP là với mọi trạng thái $s \in S$ và mọi chính sách $\pi$:
+\begin{equation}
+    V^*(s) = V^{\pi^*}(s) \ge V^\pi(s). \label{eq:v_star_opt_prop}
+\end{equation}
+Đẳng thức $V^*(s) = V^{\pi^*}(s)$ nói rằng chính sách $\pi^*$ định nghĩa ở~\eqref{eq:pi_star} đạt được hàm giá trị tối ưu $V^*(s)$, còn bất đẳng thức $V^{\pi^*}(s) \ge V^\pi(s)$ cho thấy $\pi^*$ tốt hơn hoặc bằng mọi chính sách $\pi$ khác. Điểm đáng chú ý của kết quả này là \textit{cùng một chính sách} $\pi^*$ đạt tối ưu đồng thời cho mọi trạng thái $s \in S$. Nói cách khác, bất kể quá trình bắt đầu từ trạng thái ban đầu $s_0$ nào, ta đều có thể sử dụng chung duy nhất một chính sách $\pi^*$ để tối đa hóa tổng phần thưởng chiết khấu kỳ vọng mà không cần phải tìm một chính sách riêng cho từng trạng thái xuất phát.
 
 % ====================================================================
 \section{Học tăng cường (Reinforcement Learning)}
 
-\subsection{Lặp giá trị (Value Iteration) và Lặp chính sách (Policy Iteration)}
-Trong phần này, ta xét các MDP hữu hạn trạng thái và hành động ($|S| < \infty, |A| < \infty$) và giả sử đã biết trước xác suất chuyển trạng thái $\{P_{sa}\}$ cùng hàm phần thưởng $R$.
+\subsection{Khái niệm và cơ chế hoạt động}
+Học tăng cường (Reinforcement Learning -- RL) là một nhánh của học máy nghiên cứu bài toán trong đó một tác tử (Agent) học cách đưa ra chuỗi quyết định tối ưu thông qua tương tác thử -- sai (trial-and-error) với một môi trường (Environment).
 
-\subsubsection{Thuật toán Value Iteration}
-Thuật toán đầu tiên, \textbf{Value Iteration}, được trình bày trong Thuật toán~\ref{alg:value_iteration}. Thuật toán này có thể được hiểu là việc liên tục cập nhật hàm giá trị ước lượng $V(s)$ bằng cách sử dụng phương trình Bellman tối ưu~\eqref{eq:bellman_opt}.
+Cơ chế hoạt động của RL gắn chặt với mô hình MDP đã trình bày ở Hình~\ref{fig:agent_env}:
+\begin{itemize}
+    \item \textbf{State ($S_t$):} biểu diễn tình huống hiện tại của môi trường mà Agent quan sát được.
+    \item \textbf{Action ($A_t$):} quyết định mà Agent thực hiện tại bước thời gian $t$.
+    \item \textbf{Reward ($R_{t+1}$):} tín hiệu phản hồi vô hướng từ môi trường cho biết hành động vừa rồi tốt hay xấu.
+    \item \textbf{Policy ($\pi$):} chiến lược hành động của Agent ánh xạ từ trạng thái sang hành động.
+\end{itemize}
+Khác với học có giám sát (không có nhãn hành động đúng cho từng bước), Agent trong RL cần tìm chính sách $\pi^*$ nhằm tối đa hóa tổng phần thưởng chiết khấu kỳ vọng $\mathbb{E}\left[\sum_{t=0}^\infty \gamma^t R_{t+1}\right]$.
+
+\subsection{Giải MDP bằng Dynamic Programming}
+Trước khi đi vào các thuật toán học từ trải nghiệm, ta xét lớp bài toán quy hoạch động (Dynamic Programming), trong đó ta giả sử MDP hữu hạn ($|S| < \infty, |A| < \infty$) và đã biết đầy đủ mô hình môi trường (biết chính xác $P(s' \mid s, a)$ và $r(s, a)$).
+
+Hai thuật toán Value Iteration và Policy Iteration dưới đây là các thuật toán quy hoạch động dùng để giải MDP khi mô hình môi trường đã cho trước. Chúng có mối liên hệ chặt chẽ và đóng vai trò nền tảng toán học cho Học tăng cường, nhưng không đại diện cho toàn bộ các phương pháp RL -- trên thực tế, RL tổng quát còn giải quyết các bài toán khi mô hình $P, r$ chưa được biết đầy đủ và Agent buộc phải học trực tiếp từ dữ liệu tương tác.
+
+\subsubsection{Value Iteration}
+Thuật toán \textbf{Value Iteration} (lặp giá trị) liên tục áp dụng phương trình tối ưu Bellman~\eqref{eq:bellman_opt} như một quy tắc cập nhật để xấp xỉ $V^*$:
+\begin{equation}
+    V_{k+1}(s) = \max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V_k(s') \right]. \label{eq:vi_update}
+\end{equation}
+Thuật toán dừng khi sự thay đổi lớn nhất của hàm giá trị qua một vòng lặp nhỏ hơn ngưỡng sai số $\varepsilon > 0$ cho trước:
+\begin{equation}
+    \max_{s \in S} \left| V_{k+1}(s) - V_k(s) \right| < \varepsilon. \label{eq:vi_stop}
+\end{equation}
+
+Có hai cách triển khai bước cập nhật~\eqref{eq:vi_update}:
+\begin{itemize}
+    \item \textbf{Cập nhật đồng bộ (Synchronous update):} sử dụng hai mảng riêng biệt $V_{\text{old}}$ và $V_{\text{new}}$; toàn bộ giá trị mới $V_{\text{new}}(s)$ được tính chỉ từ $V_{\text{old}}$, sau đó mới gán đồng loạt $V_{\text{old}} \leftarrow V_{\text{new}}$.
+    \item \textbf{Cập nhật bất đồng bộ (Asynchronous update):} duyệt lần lượt từng trạng thái và ghi đè trực tiếp $V(s)$ ngay sau khi tính xong, do đó các trạng thái duyệt sau có thể tận dụng ngay giá trị mới cập nhật.
+\end{itemize}
+
+Mã giả cập nhật đồng bộ được trình bày trong Thuật toán~\ref{alg:value_iteration}.
 
 \begin{algorithm}[H]
-\caption{Value Iteration}
+\caption{Value Iteration (Cập nhật đồng bộ)}
 \label{alg:value_iteration}
 \begin{algorithmic}[1]
-    \State Với mỗi trạng thái $s$, khởi tạo $V(s) := 0$.
+    \State Khởi tạo $V_{\text{old}}(s) \leftarrow 0$ với mọi $s \in S$; chọn ngưỡng dừng $\varepsilon > 0$.
     \Repeat
         \For{mọi trạng thái $s \in S$}
-            \State Cập nhật:
-            \begin{equation}
-                V(s) := R(s) + \max_{a \in A} \gamma \sum_{s' \in S} P_{sa}(s') V(s'). \label{eq:vi_update}
-            \end{equation}
+            \State $V_{\text{new}}(s) \leftarrow \max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V_{\text{old}}(s') \right]$
         \EndFor
-    \Until{hội tụ}
+        \State $\Delta \leftarrow \max_{s \in S} \left| V_{\text{new}}(s) - V_{\text{old}}(s) \right|$
+        \State $V_{\text{old}} \leftarrow V_{\text{new}}$
+    \Until{$\Delta < \varepsilon$}
+    \State Trả về $V \approx V^*$ và trích xuất chính sách tối ưu:
+    \[
+        \pi^*(s) \in \arg\max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V(s') \right].
+    \]
 \end{algorithmic}
 \end{algorithm}
 
-Có hai cách để thực hiện bước cập nhật~\eqref{eq:vi_update}:
-\begin{itemize}
-    \item \textbf{Cập nhật đồng bộ (Synchronous update):} tính toán toàn bộ giá trị mới $V(s)$ cho mọi $s$ dựa trên giá trị cũ rồi mới ghi đè cùng lúc.
-    \item \textbf{Cập nhật bất đồng bộ (Asynchronous update):} duyệt lần lượt từng trạng thái và ghi đè trực tiếp $V(s)$ ngay khi tính xong.
-\end{itemize}
-Dưới cả hai cách cập nhật, Value Iteration đều đảm bảo $V$ hội tụ về $V^*$. Sau khi tìm được $V^*$, ta dùng phương trình~\eqref{eq:pi_star} để suy ra chính sách tối ưu $\pi^*$.
+\noindent\textbf{Lý do hội tụ khi $0 \le \gamma < 1$:} Định nghĩa toán tử tối ưu Bellman $\mathcal{T}$ tác động lên hàm giá trị $V$ bởi $(\mathcal{T}V)(s) = \max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V(s') \right]$. Với $0 \le \gamma < 1$, ta chứng minh được $\mathcal{T}$ là một \textit{ánh xạ co} theo chuẩn vô cùng $\ell_\infty$:
+\[
+    \|\mathcal{T}U - \mathcal{T}V\|_\infty \le \gamma \|U - V\|_\infty, \quad \forall U, V.
+\]
+Theo định lý điểm bất động Banach, dãy lặp $V_{k+1} = \mathcal{T}V_k$ chắc chắn hội tụ về điểm bất động duy nhất $V^*$ bất kể giá trị khởi tạo ban đầu.
 
-\subsubsection{Thuật toán Policy Iteration}
-Một thuật toán thay thế để tìm chính sách tối ưu cho MDP là \textbf{Policy Iteration} (lặp chính sách), được trình bày trong Thuật toán~\ref{alg:policy_iteration}.
-
-\begin{algorithm}[H]
-\caption{Policy Iteration}
-\label{alg:policy_iteration}
-\begin{algorithmic}[1]
-    \State Khởi tạo ngẫu nhiên một chính sách $\pi$.
-    \Repeat
-        \State \textbf{Đánh giá chính sách (Policy evaluation):} Đặt $V := V^\pi$.
-        \State \textbf{Cải thiện chính sách (Policy improvement):} Với mọi trạng thái $s \in S$, cập nhật:
-        \begin{equation}
-            \pi(s) := \arg\max_{a \in A} \sum_{s' \in S} P_{sa}(s') V(s'). \label{eq:pi_update}
-        \end{equation}
-    \Until{hội tụ}
-\end{algorithmic}
-\end{algorithm}
-
-Trong mỗi vòng lặp, thuật toán lặp đi lặp lại hai bước chính:
+\subsubsection{Policy Iteration}
+\textbf{Policy Iteration} (lặp chính sách) tìm trực tiếp chính sách tối ưu bằng cách xen kẽ hai giai đoạn đánh giá và cải thiện chính sách (Thuật toán~\ref{alg:policy_iteration}):
 \begin{enumerate}
-    \item \textbf{Đánh giá chính sách (Policy evaluation):} Tìm hàm giá trị $V^\pi$ tương ứng với chính sách $\pi$ hiện tại. Lưu ý rằng với $\pi$ cố định, phương trình Bellman~\eqref{eq:bellman_pi} là một hệ gồm $|S|$ phương trình tuyến tính với $|S|$ ẩn số (là các giá trị $V^\pi(s)$ ứng với mỗi $s \in S$). Do đó, ta có thể giải trực tiếp hệ phương trình tuyến tính này để thu được $V^\pi$.
-    \item \textbf{Cải thiện chính sách (Policy improvement):} Cập nhật chính sách $\pi$ theo công thức~\eqref{eq:pi_update}, tức là chọn hành động tham lam (greedy) đối với hàm giá trị $V = V^\pi$ vừa tính được. (Cũng có thể coi $V$ trong bước này là giá trị ước lượng của $V^*$, và công thức~\eqref{eq:pi_update} cập nhật $\pi$ thành chính sách tốt hơn tương ứng với $V$.)
+    \item \textbf{Khởi tạo:} Chọn một chính sách xác định $\pi$ bất kỳ (ví dụ: chọn ngẫu nhiên một hành động hợp lệ cho mỗi trạng thái $s \in S$, sau đó giữ cố định chính sách đó).
+    \item \textbf{Đánh giá chính sách (Policy Evaluation):} Với chính sách $\pi$ hiện tại, tính hàm giá trị $V^\pi$ bằng cách giải hệ phương trình tuyến tính Bellman~\eqref{eq:bellman_exp_det} (hoặc lặp phương trình kỳ vọng Bellman cho đến khi hội tụ).
+    \item \textbf{Cải thiện chính sách (Policy Improvement):} Cập nhật chính sách mới bằng cách chọn hành động tham lam (greedy) đối với $V^\pi$:
+    \begin{equation}
+        \pi_{\text{new}}(s) \in \arg\max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V^\pi(s') \right]. \label{eq:pi_update}
+    \end{equation}
+    \item \textbf{Điều kiện dừng:} Lặp lại hai bước trên cho đến khi chính sách không còn thay đổi ($\pi_{\text{new}}(s) = \pi(s)$ với mọi $s \in S$), khi đó $\pi = \pi^*$ và $V^\pi = V^*$.
 \end{enumerate}
 
-Dưới thuật toán Policy Iteration, $V$ sẽ hội tụ về $V^*$ và $\pi$ sẽ hội tụ về chính sách tối ưu $\pi^*$.
+\begin{algorithm}[H]
+\caption{Policy Iteration (sử dụng đánh giá chính sách lặp)}
+\label{alg:policy_iteration}
+\begin{algorithmic}[1]
+    \State \textbf{Khởi tạo:} Chọn $V(s) \in \mathbb{R}$ và $\pi(s) \in A(s)$ bất kỳ với mọi $s \in S$; chọn ngưỡng dừng $\varepsilon > 0$ nhỏ.
+    \Repeat
+        \State \textbf{Policy Evaluation (Đánh giá chính sách):}
+        \Repeat
+            \State $\Delta \leftarrow 0$
+            \For{mọi trạng thái $s \in S$}
+                \State $v \leftarrow V(s)$
+                \State $V(s) \leftarrow r(s, \pi(s)) + \gamma \sum_{s' \in S} P(s' \mid s, \pi(s)) V(s')$
+                \State $\Delta \leftarrow \max\big(\Delta,\, |v - V(s)|\big)$
+            \EndFor
+        \Until{$\Delta < \varepsilon$}
+        \State \textbf{Policy Improvement (Cải thiện chính sách):}
+        \State $\textit{policy-stable} \leftarrow \textbf{true}$
+        \For{mọi trạng thái $s \in S$}
+            \State $a_{\text{old}} \leftarrow \pi(s)$
+            \State $\pi(s) \leftarrow \arg\max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V(s') \right]$
+            \If{$a_{\text{old}} \ne \pi(s)$}
+                \State $\textit{policy-stable} \leftarrow \textbf{false}$
+            \EndIf
+        \EndFor
+    \Until{$\textit{policy-stable} = \textbf{true}$}
+    \State Trả về $V \approx V^*$ và $\pi \approx \pi^*$.
+\end{algorithmic}
+\end{algorithm}
 
-\noindent\textbf{So sánh nhanh giữa Value Iteration và Policy Iteration:} Cả hai thuật toán đều có thể được sử dụng để tìm $\pi^*$ và $V^*$. Trong thực tế, với các MDP có kích thước nhỏ, Policy Iteration thường có tốc độ thực thi rất nhanh và hội tụ sau ít vòng lặp hơn. Tuy nhiên, với các MDP có không gian trạng thái rất lớn ($|S|$ lớn), việc giải hệ $|S|$ phương trình tuyến tính ở bước đánh giá chính sách trở nên tốn kém về mặt tính toán, do đó Value Iteration thường được ưu tiên hơn.
+\noindent\textbf{So sánh nhanh:} Với các MDP hữu hạn, cả Value Iteration và Policy Iteration đều hội tụ về $(V^*, \pi^*)$. Với MDP kích thước nhỏ, Policy Iteration thường hội tụ sau rất ít vòng lặp; tuy nhiên, khi $|S|$ rất lớn, chi phí giải hệ $|S|$ phương trình tuyến tính ở bước Policy Evaluation trở nên đắt đỏ, nên Value Iteration (hoặc biến thể đánh giá xấp xỉ) thường được ưu tiên hơn.
 
-\subsection{Khi chưa biết trước mô hình môi trường (Model-based vs. Model-free)}
-% TODO:
-% - Tóm tắt ý tưởng mục 15.3 CS229: Ước lượng P_{sa}(s') từ dữ liệu tương tác (đếm tần suất).
-% - Bổ sung tiểu mục thuật toán Q-learning (Model-free):
-%   Q(s, a) <- Q(s, a) + alpha * [r + gamma * max_{a'} Q(s', a') - Q(s, a)].
+\subsection{Model-based và Model-free Reinforcement Learning}
+Khi môi trường chưa cho trước xác suất chuyển trạng thái $P$ và hàm phần thưởng $r$, các phương pháp RL được chia thành hai hướng tiếp cận chính như tóm tắt trong Bảng~\ref{tab:mb_mf} và minh họa luồng xử lý ở Hình~\ref{fig:mb_mf}.
+
+\begin{table}[H]
+\centering
+\caption{So sánh hai hướng tiếp cận Model-based và Model-free trong RL.}
+\label{tab:mb_mf}
+\begin{tabular}{@{}p{3.2cm} p{5.8cm} p{5.8cm}@{}}
+\toprule
+\textbf{Tiêu chí} & \textbf{Model-based RL} & \textbf{Model-free RL} \\
+\midrule
+Mô hình môi trường & Có sẵn hoặc học xấp xỉ mô hình môi trường. & Không cần xây dựng mô hình tường minh. \\
+\midrule
+Cách học & Ước lượng $\hat{P}(s' \mid s, a)$ và $\hat{r}(s, a)$ từ dữ liệu tương tác (ví dụ đếm tần suất chuyển trạng thái). & Học trực tiếp hàm giá trị ($V, Q$) hoặc chính sách ($\pi$) từ mẫu trải nghiệm $(s, a, r, s')$. \\
+\midrule
+Cơ chế sử dụng & Dùng mô hình đã học để quy hoạch (planning) tìm chính sách tối ưu. & Suy ra hành động trực tiếp từ giá trị hoặc chính sách đã học. \\
+\midrule
+Ví dụ tiêu biểu & Planning (Value/Policy Iteration) trên mô hình đã học, Dyna-Q. & Q-learning, SARSA, Policy Gradient. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    block/.style={
+        rectangle, rounded corners=3pt, draw=black!75, thick,
+        minimum height=0.95cm, minimum width=2.45cm, align=center,
+        font=\small
+    }
+]
+    % Model-based flow (top)
+    \node[font=\small\bfseries, anchor=east] at (-0.3, 1.35) {Model-based:};
+    \node[block, fill=blue!8] (mb1) at (1.3, 1.35) {Trải nghiệm \\ $(s, a, r, s')$};
+    \node[block, fill=blue!15] (mb2) at (4.5, 1.35) {Học mô hình \\ $(\hat{P}, \hat{r})$};
+    \node[block, fill=blue!22] (mb3) at (7.7, 1.35) {Quy hoạch \\ (VI / PI)};
+    \node[block, fill=blue!30] (mb4) at (10.9, 1.35) {Chính sách $\pi$ \\ / Giá trị $V, Q$};
+
+    \draw[->, thick] (mb1) -- (mb2);
+    \draw[->, thick] (mb2) -- (mb3);
+    \draw[->, thick] (mb3) -- (mb4);
+
+    % Model-free flow (bottom)
+    \node[font=\small\bfseries, anchor=east] at (-0.3, -0.45) {Model-free:};
+    \node[block, fill=orange!10] (mf1) at (1.3, -0.45) {Trải nghiệm \\ $(s, a, r, s')$};
+    \node[block, fill=orange!20, minimum width=5.65cm] (mf2) at (6.1, -0.45) {Cập nhật trực tiếp (không cần $\hat{P}, \hat{r}$)};
+    \node[block, fill=orange!30] (mf4) at (10.9, -0.45) {Chính sách $\pi$ \\ / Giá trị $Q$};
+
+    \draw[->, thick] (mf1) -- (mf2);
+    \draw[->, thick] (mf2) -- (mf4);
+\end{tikzpicture}
+\caption{So sánh luồng xử lý giữa Model-based RL và Model-free RL.}
+\label{fig:mb_mf}
+\end{figure}
+
+Trong \textbf{Model-based RL}, Agent có thể ước lượng mô hình bằng phương pháp hợp lý cực đại (đếm tần suất):
+\[
+    \hat{P}(s' \mid s, a) = \frac{\text{số lần chuyển } (s, a) \to s'}{\text{số lần thực hiện } (s, a)}.
+\]
+Tuy nhiên, khi không gian trạng thái lớn hoặc khó mô hình hóa, sai số ước lượng mô hình có thể tích tụ khi quy hoạch. Khi đó, \textbf{Model-free RL} như Q-learning trở nên đặc biệt hữu ích vì bỏ qua bước ước lượng $P$ và học thẳng hàm $Q^*$.
+
+\subsection{Q-learning}
+\textbf{Q-learning} là một thuật toán Model-free tiêu biểu dùng để học trực tiếp hàm giá trị hành động tối ưu $Q^*(s, a)$ từ các mẫu trải nghiệm $(s, a, r, s')$. Tại mỗi bước chuyển trạng thái quan sát được, giá trị $Q(s, a)$ được cập nhật theo công thức:
+\begin{equation}
+    \boxed{
+        Q(s, a) \leftarrow Q(s, a) + \alpha \left[ r + \gamma \max_{a' \in A(s')} Q(s', a') - Q(s, a) \right]
+    }
+    \label{eq:q_learning}
+\end{equation}
+Ý nghĩa các thành phần trong công thức~\eqref{eq:q_learning}:
+\begin{itemize}
+    \item $Q(s, a)$: ước lượng hiện tại của giá trị kỳ vọng khi thực hiện hành động $a$ tại trạng thái $s$.
+    \item $\alpha \in (0, 1]$: \textbf{tốc độ học (learning rate)}, điều khiển mức độ cập nhật từ mẫu mới so với giá trị cũ.
+    \item $r$: phần thưởng tức thời thực tế nhận được từ môi trường sau khi thực hiện hành động $a$ tại $s$.
+    \item $\gamma \in [0, 1)$: \textbf{hệ số chiết khấu (discount factor)}.
+    \item $\max_{a' \in A(s')} Q(s', a')$: giá trị ước lượng của hành động tốt nhất tại trạng thái kế tiếp $s'$.
+    \item Đại lượng $\delta = \underbrace{r + \gamma \max_{a' \in A(s')} Q(s', a')}_{\text{TD target}} - Q(s, a)$ được gọi là \textbf{sai số khác biệt thời gian (TD error)}, đo độ lệch giữa ước lượng mới từ mẫu trải nghiệm và ước lượng cũ.
+\end{itemize}
+
+Cơ chế cập nhật chỉ cần đúng một bộ bốn $(s, a, r, s')$ do môi trường trả về: Agent lấy mục tiêu TD target làm xấp xỉ một mẫu cho vế phải phương trình tối ưu Bellman, rồi dịch chuyển $Q(s, a)$ dần về phía mục tiêu đó theo bước $\alpha$. Quy trình thuật toán được tóm tắt trong Thuật toán~\ref{alg:q_learning}.
+
+\begin{algorithm}[H]
+\caption{Q-learning (với chiến lược $\epsilon$-greedy)}
+\label{alg:q_learning}
+\begin{algorithmic}[1]
+    \State Khởi tạo $Q(s, a) \leftarrow 0$ với mọi $s \in S, a \in A(s)$ (với trạng thái kết thúc, $Q(s_{\text{term}}, \cdot) = 0$).
+    \For{mỗi tập (episode)}
+        \State Khởi tạo trạng thái ban đầu $s$.
+        \Repeat
+            \State Chọn hành động $a \in A(s)$ theo chiến lược $\epsilon$-greedy dựa trên $Q$.
+            \State Thực hiện hành động $a$, quan sát phần thưởng $r$ và trạng thái mới $s'$.
+            \State $Q(s, a) \leftarrow Q(s, a) + \alpha \left[ r + \gamma \max_{a' \in A(s')} Q(s', a') - Q(s, a) \right]$
+            \State $s \leftarrow s'$
+        \Until{$s$ là trạng thái kết thúc}
+    \EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Exploration và Exploitation}
+Khi học trực tuyến trong môi trường chưa biết trước, Agent luôn đối mặt với bài toán cân bằng giữa hai mục tiêu đối lập:
+\begin{itemize}
+    \item \textbf{Khám phá (Exploration):} thử nghiệm những hành động mới hoặc ít được chọn nhằm thu thập thêm thông tin về môi trường, tránh bỏ sót những lựa chọn tốt hơn.
+    \item \textbf{Khai thác (Exploitation):} lựa chọn hành động hiện đang có giá trị ước lượng $Q(s, a)$ cao nhất để tối đa hóa phần thưởng tức thời.
+\end{itemize}
+Nếu chỉ khai thác, Agent dễ bị kẹt ở chính sách dưới tối ưu; nếu chỉ khám phá, Agent sẽ liên tục thực hiện hành động kém và giảm tổng phần thưởng tích lũy.
+
+Một phương pháp đơn giản và phổ biến để cân bằng hai yếu tố này là chiến lược \textbf{$\epsilon$-greedy} (với tham số $\epsilon \in [0, 1]$):
+\[
+    a =
+    \begin{cases}
+        \text{hành động chọn ngẫu nhiên đều trong } A(s), & \text{với xác suất } \epsilon, \\
+        \arg\max_{a' \in A(s)} Q(s, a'), & \text{với xác suất } 1 - \epsilon.
+    \end{cases}
+\]
+Trong thực tế, $\epsilon$ thường được khởi tạo tương đối lớn ở giai đoạn đầu (ưu tiên khám phá) và giảm dần theo thời gian (ưu tiên khai thác khi bảng $Q$ đã hội tụ gần $Q^*$).
+
+\subsection{Ví dụ minh họa: Bài toán Gridworld}
+Để kết nối toàn bộ lý thuyết trên cùng một bài toán thống nhất, ta xét môi trường \textbf{Gridworld $2 \times 2$} như Hình~\ref{fig:gridworld}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.55]
+    % Draw grid cells
+    \fill[blue!6] (0,1) rectangle (1,2);
+    \fill[yellow!10] (1,1) rectangle (2,2);
+    \fill[yellow!10] (0,0) rectangle (1,1);
+    \fill[green!18] (1,0) rectangle (2,1);
+
+    \draw[thick] (0,0) grid (2,2);
+
+    % Labels
+    \node[align=center] at (0.5, 1.5) {\textbf{$s_1$} \\ {\scriptsize (Bắt đầu)}};
+    \node[align=center] at (1.5, 1.5) {\textbf{$s_2$}};
+    \node[align=center] at (0.5, 0.5) {\textbf{$s_3$}};
+    \node[align=center] at (1.5, 0.5) {\textbf{$s_4$} \\ {\scriptsize (Đích, $V=0$)}};
+
+    % Reward arrows
+    \draw[-{Stealth[length=2.2mm]}, thick, green!50!black] (1.5, 1.25) -- node[right, font=\scriptsize] {$D: +8$} (1.5, 0.82);
+    \draw[-{Stealth[length=2.2mm]}, thick, green!50!black] (0.72, 0.5) -- node[above, font=\scriptsize] {$R: +10$} (1.18, 0.5);
+    \draw[-{Stealth[length=2.2mm]}, thick, gray!70!black] (0.72, 1.5) -- node[above, font=\scriptsize] {$R: -1$} (1.28, 1.5);
+    \draw[-{Stealth[length=2.2mm]}, thick, gray!70!black] (0.5, 1.22) -- node[left, font=\scriptsize] {$D: -1$} (0.5, 0.72);
+\end{tikzpicture}
+\caption{Môi trường Gridworld $2 \times 2$ với trạng thái kết thúc $s_4$.}
+\label{fig:gridworld}
+\end{figure}
+
+\noindent\textbf{Thiết lập MDP:}
+\begin{itemize}
+    \item \textbf{Tập trạng thái:} $S = \{s_1, s_2, s_3, s_4\}$, trong đó $s_4$ là trạng thái kết thúc nên $V(s_4) = 0$.
+    \item \textbf{Tập hành động:} $A = \{R \text{ (phải)}, \; D \text{ (xuống)}\}$. Hệ số chiết khấu $\gamma = 0.9$.
+    \item \textbf{Xác suất chuyển trạng thái (có trượt):} khi thực hiện hành động hợp lệ không đụng tường, tác tử đi đúng hướng với xác suất $0.8$ và đứng yên với xác suất $0.2$; nếu hướng đi đụng tường, tác tử đứng yên với xác suất $1.0$. Cụ thể:
+    \begin{itemize}
+        \item Tại $s_1$: $P(s_2 \mid s_1, R) = 0.8$, $P(s_1 \mid s_1, R) = 0.2$; $P(s_3 \mid s_1, D) = 0.8$, $P(s_1 \mid s_1, D) = 0.2$.
+        \item Tại $s_2$: $P(s_4 \mid s_2, D) = 0.8$, $P(s_2 \mid s_2, D) = 0.2$; $P(s_2 \mid s_2, R) = 1.0$.
+        \item Tại $s_3$: $P(s_4 \mid s_3, R) = 0.8$, $P(s_3 \mid s_3, R) = 0.2$; $P(s_3 \mid s_3, D) = 1.0$.
+    \end{itemize}
+    \item \textbf{Hàm phần thưởng:} $r(s_2, D) = +8$, $r(s_3, R) = +10$; mọi cặp $(s, a)$ còn lại có $r(s, a) = -1$.
+\end{itemize}
+
+\noindent\textbf{1. Tính phương trình kỳ vọng Bellman (Bellman Expectation):}
+Xét chính sách xác định $\pi$ chọn $\pi(s_1) = R$, $\pi(s_2) = D$, $\pi(s_3) = R$. Áp dụng~\eqref{eq:bellman_exp_det} (với $V^\pi(s_4) = 0$):
+\begin{align*}
+    V^\pi(s_2) &= 8 + 0.9 \big(0.8 \cdot 0 + 0.2 V^\pi(s_2)\big) \Rightarrow 0.82 V^\pi(s_2) = 8 \Rightarrow V^\pi(s_2) \approx 9.756, \\
+    V^\pi(s_3) &= 10 + 0.9 \big(0.8 \cdot 0 + 0.2 V^\pi(s_3)\big) \Rightarrow 0.82 V^\pi(s_3) = 10 \Rightarrow V^\pi(s_3) \approx 12.195, \\
+    V^\pi(s_1) &= -1 + 0.9 \big(0.8 V^\pi(s_2) + 0.2 V^\pi(s_1)\big) \Rightarrow 0.82 V^\pi(s_1) \approx 6.024 \Rightarrow V^\pi(s_1) \approx 7.347.
+\end{align*}
+
+\noindent\textbf{2. Tìm chính sách tối ưu bằng Bellman Optimality:}
+Dễ thấy tại $s_2$ chọn $D$ và tại $s_3$ chọn $R$ luôn tối ưu hơn đụng tường, do đó $V^*(s_2) \approx 9.756$ và $V^*(s_3) \approx 12.195$. Tại trạng thái $s_1$, so sánh hai nhánh hành động trong~\eqref{eq:bellman_opt}:
+\begin{itemize}
+    \item Chọn $R$ (sang $s_2$): $V_R^*(s_1) = -1 + 0.9\big(0.8 V^*(s_2) + 0.2 V_R^*(s_1)\big) \implies V_R^*(s_1) \approx 7.347$.
+    \item Chọn $D$ (xuống $s_3$): $V_D^*(s_1) = -1 + 0.9\big(0.8 V^*(s_3) + 0.2 V_D^*(s_1)\big) \implies V_D^*(s_1) \approx 9.488$.
+\end{itemize}
+Vậy giá trị tối ưu tại $s_1$ là $V^*(s_1) \approx 9.488$ và chính sách tối ưu là $\pi^*(s_1) = D$, $\pi^*(s_2) = D$, $\pi^*(s_3) = R$.
+
+\noindent\textbf{3. Các vòng lặp đầu của Value Iteration (đồng bộ):}
+Khởi tạo $V_0 = (0, 0, 0, 0)$. Áp dụng cập nhật đồng bộ~\eqref{eq:vi_update}:
+\begin{itemize}
+    \item \textit{Vòng $k = 1$:}
+    \begin{align*}
+        V_1(s_1) &= \max\{-1 + 0, \; -1 + 0\} = -1, \\
+        V_1(s_2) &= \max\{-1 + 0, \; 8 + 0\} = 8, \\
+        V_1(s_3) &= \max\{10 + 0, \; -1 + 0\} = 10.
+    \end{align*}
+    \item \textit{Vòng $k = 2$:}
+    \begin{align*}
+        V_2(s_1) &= \max\big\{-1 + 0.9(0.8 \cdot 8 + 0.2(-1)), \; -1 + 0.9(0.8 \cdot 10 + 0.2(-1))\big\} = 6.02, \\
+        V_2(s_2) &= \max\big\{-1 + 0.9 \cdot 8, \; 8 + 0.9(0.8 \cdot 0 + 0.2 \cdot 8)\big\} = 9.44, \\
+        V_2(s_3) &= \max\big\{10 + 0.9(0.8 \cdot 0 + 0.2 \cdot 10), \; -1 + 0.9 \cdot 10\big\} = 11.80.
+    \end{align*}
+\end{itemize}
+Tiếp tục tương tự, Bảng~\ref{tab:vi_gridworld} cho thấy $V_k$ tiến rất nhanh về giá trị chính xác $V^*$ và sai số $\Delta_k = \max_s |V_k(s) - V_{k-1}(s)|$ giảm đều sau mỗi vòng lặp.
+
+\begin{table}[H]
+\centering
+\caption{Diễn tiến 4 vòng lặp đầu của Value Iteration đồng bộ trên Gridworld $2 \times 2$.}
+\label{tab:vi_gridworld}
+\begin{tabular}{@{}c r r r r r@{}}
+\toprule
+\textbf{Vòng $k$} & $V_k(s_1)$ & $V_k(s_2)$ & $V_k(s_3)$ & $V_k(s_4)$ & $\Delta_k$ \\
+\midrule
+$0$ & $0.000$ & $0.000$ & $0.000$ & $0.000$ & -- \\
+$1$ & $-1.000$ & $8.000$ & $10.000$ & $0.000$ & $10.000$ \\
+$2$ & $6.020$ & $9.440$ & $11.800$ & $0.000$ & $7.020$ \\
+$3$ & $8.580$ & $9.699$ & $12.124$ & $0.000$ & $2.560$ \\
+$4$ & $9.274$ & $9.746$ & $12.182$ & $0.000$ & $0.694$ \\
+\midrule
+$V^*$ (chính xác) & $9.488$ & $9.756$ & $12.195$ & $0.000$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{4. Minh họa cập nhật Q-learning khi không biết mô hình:}
+Giả sử Agent không biết trước $P$ và $r$, khởi tạo toàn bộ bảng $Q(s, a) = 0$, chọn tốc độ học $\alpha = 0.5$ và $\gamma = 0.9$. Xét hai mẫu trải nghiệm thu được liên tiếp:
+\begin{itemize}
+    \item \textit{Mẫu 1:} $(s_3, R, r = +10, s_4)$. Áp dụng công thức~\eqref{eq:q_learning}:
+    \[
+        Q(s_3, R) \leftarrow 0 + 0.5 \left[ 10 + 0.9 \max_{a'} Q(s_4, a') - 0 \right] = 0.5 \times 10 = 5.0.
+    \]
+    \item \textit{Mẫu 2:} $(s_1, D, r = -1, s_3)$. Tại thời điểm này $\max_{a'} Q(s_3, a') = Q(s_3, R) = 5.0$, do đó:
+    \[
+        Q(s_1, D) \leftarrow 0 + 0.5 \left[ -1 + 0.9 \times 5.0 - 0 \right] = 0.5 \times 3.5 = 1.75.
+    \]
+\end{itemize}
+Qua ví dụ này, ta thấy ngay cả khi chỉ nhận được phần thưởng tức thời âm $r = -1$ ở bước $(s_1, D)$, giá trị $Q(s_1, D)$ vẫn tăng lên $+1.75$ nhờ thông tin giá trị tương lai $Q(s_3, R)$ được lan truyền ngược lại mà hoàn toàn không cần biết ma trận xác suất chuyển $P$.
+
+% ====================================================================
+\section{Kết luận}
+Báo cáo đã trình bày có hệ thống mối liên hệ xuyên suốt từ mô hình toán học đến các thuật toán học tăng cường:
+\[
+    \text{MDP} \;\rightarrow\; \text{Phương trình Bellman} \;\rightarrow\; \text{Tối ưu chính sách} \;\rightarrow\; \text{Reinforcement Learning}.
+\]
+Ba trục kiến thức cốt lõi cần nắm vững gồm:
+\begin{enumerate}
+    \item \textbf{Phương trình Bellman:} công cụ toán học nền tảng để đánh giá một chính sách bất kỳ (Bellman Expectation) và đặc trưng hóa hàm giá trị cùng chính sách tối ưu (Bellman Optimality), kết hợp với hàm giá trị hành động $Q(s, a)$ làm cầu nối trực tiếp sang các thuật toán học không mô hình.
+    \item \textbf{Dynamic Programming:} các thuật toán \textit{Value Iteration} và \textit{Policy Iteration} giải chính xác hoặc xấp xỉ MDP khi đã biết đầy đủ mô hình môi trường $(P, r)$, với sự đảm bảo hội tụ nhờ tính chất ánh xạ co khi $0 \le \gamma < 1$.
+    \item \textbf{Reinforcement Learning:} mở rộng bài toán sang tình huống thực tế khi mô hình môi trường chưa được biết đầy đủ, cho phép Agent học quyết định từ dữ liệu tương tác (qua hướng Model-based hoặc Model-free như \textit{Q-learning}) và cân bằng giữa khám phá và khai thác bằng chiến lược $\epsilon$-greedy.
+\end{enumerate}
 
 % ====================================================================
 \section{Tài liệu tham khảo}
 \begin{itemize}
+    \item PGS.TS. Trần Nam Trung, \textit{Bài giảng Bài 13 -- Cơ sở toán học của Trí tuệ nhân tạo (UET.AI2012)}, Trường Đại học Công nghệ -- ĐHQGHN.
+    \item Richard S. Sutton \& Andrew G. Barto, \textit{Reinforcement Learning: An Introduction}, ấn bản thứ 2, MIT Press, 2018.
     \item Andrew Ng \& Tengyu Ma, \textit{CS229 Lecture Notes -- Chapter 15: Reinforcement Learning}, Stanford University, Spring 2022.
 \end{itemize}
 
