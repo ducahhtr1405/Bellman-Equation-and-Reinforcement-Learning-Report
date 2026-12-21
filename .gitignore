@@ -18,3 +18,7 @@
 *.nav
 *.snm
 *.vrb
+
+# Editor and build configuration
+.latexmkrc
+.vscode/
