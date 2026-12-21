@@ -146,9 +146,9 @@ Dọc theo quỹ đạo trạng thái -- hành động này, tổng phần thư�
 \[
     G_0 = R_1 + \gamma R_2 + \gamma^2 R_3 + \cdots = \sum_{t=0}^{\infty} \gamma^t R_{t+1}.
 \]
-Mục tiêu của bài toán ra quyết định tuần tự là lựa chọn các hành động theo thời gian sao cho tối đa hóa kỳ vọng của tổng phần thưởng chiết khấu:
+Mục tiêu của bài toán ra quyết định tuần tự là tìm chính sách $\pi$ tối đa hóa kỳ vọng của tổng phần thưởng chiết khấu xuất phát từ trạng thái ban đầu $s_0$:
 \[
-    \mathbb{E}\left[ \sum_{t=0}^{\infty} \gamma^t R_{t+1} \right].
+    \max_{\pi} \mathbb{E}_{\pi}\left[ \sum_{t=0}^{\infty} \gamma^t R_{t+1} \;\middle|\; S_0 = s_0 \right].
 \]
 Do $0 \le \gamma < 1$, phần thưởng ở bước thời gian $t$ được nhân với hệ số $\gamma^t$ giảm dần theo $t$. Điều này vừa đảm bảo chuỗi tổng hội tụ, vừa khuyến khích tác tử thu về phần thưởng dương càng sớm càng tốt và trì hoãn phần thưởng âm càng muộn càng tốt.
 
@@ -208,7 +208,7 @@ Chính sách xác định & $\pi(s)$ & Ánh xạ $\pi : S \mapsto A$ chọn mộ
 \end{tabular}
 \end{table}
 
-\noindent\textit{} Nhờ tính chất Markov, đối với MDP vô hạn có chiết khấu luôn tồn tại chính sách tối ưu nằm trong lớp chính sách Markov dừng (thậm chí xác định), nên ta không cần xét lịch sử đầy đủ $H_t$. Hơn nữa, \textbf{chính sách xác định} $\pi(s)$ là một trường hợp đặc biệt của \textbf{chính sách ngẫu nhiên} $\pi(a \mid s)$ khi xác suất được dồn hoàn toàn vào một hành động duy nhất:
+\noindent Nhờ tính chất Markov, với MDP hữu hạn trạng thái, hữu hạn hành động, phần thưởng bị chặn và $0 \le \gamma < 1$, luôn tồn tại chính sách tối ưu Markov dừng (thậm chí xác định), nên không cần xét lịch sử $H_t$. Hơn nữa, \textbf{chính sách xác định} $\pi(s)$ là một trường hợp đặc biệt của \textbf{chính sách ngẫu nhiên} $\pi(a \mid s)$ khi xác suất được dồn hoàn toàn vào một hành động duy nhất:
 \[
     \pi(a \mid s) =
     \begin{cases}
@@ -303,7 +303,7 @@ Cơ chế hoạt động của RL gắn chặt với mô hình MDP đã trình b
 Khác với học có giám sát (không có nhãn hành động đúng cho từng bước), Agent trong RL cần tìm chính sách $\pi^*$ nhằm tối đa hóa tổng phần thưởng chiết khấu kỳ vọng $\mathbb{E}\left[\sum_{t=0}^\infty \gamma^t R_{t+1}\right]$.
 
 \subsection{Giải MDP bằng Dynamic Programming}
-Trước khi đi vào các thuật toán học từ trải nghiệm, ta xét lớp bài toán quy hoạch động (Dynamic Programming), trong đó ta giả sử MDP hữu hạn ($|S| < \infty, |A| < \infty$) và đã biết đầy đủ mô hình môi trường (biết chính xác $P(s' \mid s, a)$ và $r(s, a)$).
+Trước khi đi vào các thuật toán học từ trải nghiệm, ta xét lớp bài toán quy hoạch động (Dynamic Programming), trong đó ta giả sử MDP hữu hạn ($|S| < \infty, |A| < \infty$) và đã biết đầy đủ mô hình môi trường (biết chính xác $P(s' \mid s, a)$ và $r(s, a)$). Với trạng thái kết thúc $s_{\text{term}}$ ($A(s_{\text{term}}) = \emptyset$), ta quy ước $V(s_{\text{term}}) = 0$ và bỏ qua khi lấy cực đại hay cập nhật chính sách.
 
 Hai thuật toán Value Iteration và Policy Iteration dưới đây là các thuật toán quy hoạch động dùng để giải MDP khi mô hình môi trường đã cho trước. Chúng có mối liên hệ chặt chẽ và đóng vai trò nền tảng toán học cho Học tăng cường, nhưng không đại diện cho toàn bộ các phương pháp RL -- trên thực tế, RL tổng quát còn giải quyết các bài toán khi mô hình $P, r$ chưa được biết đầy đủ và Agent buộc phải học trực tiếp từ dữ liệu tương tác.
 
@@ -332,12 +332,12 @@ Mã giả cập nhật đồng bộ được trình bày trong Thuật toán~\re
     \State Khởi tạo $V_{\text{old}}(s) \leftarrow 0$ với mọi $s \in S$; chọn ngưỡng dừng $\varepsilon > 0$.
     \Repeat
         \For{mọi trạng thái $s \in S$}
-            \State $V_{\text{new}}(s) \leftarrow \max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V_{\text{old}}(s') \right]$
+            \State $V_{\text{new}}(s) \leftarrow \begin{cases} 0, & \text{nếu } s \text{ kết thúc,} \\ \max_{a \in A(s)} [r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V_{\text{old}}(s')], & \text{ngược lại.} \end{cases}$
         \EndFor
         \State $\Delta \leftarrow \max_{s \in S} \left| V_{\text{new}}(s) - V_{\text{old}}(s) \right|$
         \State $V_{\text{old}} \leftarrow V_{\text{new}}$
     \Until{$\Delta < \varepsilon$}
-    \State Trả về $V \approx V^*$ và trích xuất chính sách tối ưu:
+    \State Trả về $V \approx V^*$ và trích xuất chính sách tối ưu (với các trạng thái $s$ không kết thúc):
     \[
         \pi^*(s) \in \arg\max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V(s') \right].
     \]
@@ -355,23 +355,23 @@ Theo định lý điểm bất động Banach, dãy lặp $V_{k+1} = \mathcal{T}
 \begin{enumerate}
     \item \textbf{Khởi tạo:} Chọn một chính sách xác định $\pi$ bất kỳ (ví dụ: chọn ngẫu nhiên một hành động hợp lệ cho mỗi trạng thái $s \in S$, sau đó giữ cố định chính sách đó).
     \item \textbf{Đánh giá chính sách (Policy Evaluation):} Với chính sách $\pi$ hiện tại, tính hàm giá trị $V^\pi$ bằng cách giải hệ phương trình tuyến tính Bellman~\eqref{eq:bellman_exp_det} (hoặc lặp phương trình kỳ vọng Bellman cho đến khi hội tụ).
-    \item \textbf{Cải thiện chính sách (Policy Improvement):} Cập nhật chính sách mới bằng cách chọn hành động tham lam (greedy) đối với $V^\pi$:
+    \item \textbf{Cải thiện chính sách (Policy Improvement):} Cập nhật chính sách mới cho mọi trạng thái $s$ không kết thúc bằng cách chọn hành động tham lam (greedy) đối với $V^\pi$ (nếu hành động cũ $\pi(s)$ vẫn đạt cực đại thì giữ nguyên):
     \begin{equation}
         \pi_{\text{new}}(s) \in \arg\max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V^\pi(s') \right]. \label{eq:pi_update}
     \end{equation}
-    \item \textbf{Điều kiện dừng:} Lặp lại hai bước trên cho đến khi chính sách không còn thay đổi ($\pi_{\text{new}}(s) = \pi(s)$ với mọi $s \in S$), khi đó $\pi = \pi^*$ và $V^\pi = V^*$.
+    \item \textbf{Điều kiện dừng:} Lặp lại hai bước trên cho đến khi chính sách không còn thay đổi ($\pi_{\text{new}}(s) = \pi(s)$ với mọi $s$ không kết thúc). Khi đánh giá chính sách \textit{chính xác} (giải đúng~\eqref{eq:bellman_exp_det}), thuật toán hội tụ hữu hạn về đúng $(V^*, \pi^*)$; còn khi dùng đánh giá lặp với ngưỡng dừng $\varepsilon > 0$ cố định (Thuật toán~\ref{alg:policy_iteration}), ta chỉ thu được kết quả xấp xỉ $V \approx V^*, \pi \approx \pi^*$.
 \end{enumerate}
 
 \begin{algorithm}[H]
 \caption{Policy Iteration (sử dụng đánh giá chính sách lặp)}
 \label{alg:policy_iteration}
 \begin{algorithmic}[1]
-    \State \textbf{Khởi tạo:} Chọn $V(s) \in \mathbb{R}$ và $\pi(s) \in A(s)$ bất kỳ với mọi $s \in S$; chọn ngưỡng dừng $\varepsilon > 0$ nhỏ.
+    \State \textbf{Khởi tạo:} Đặt $V(s_{\text{term}}) \leftarrow 0$; chọn $V(s) \in \mathbb{R}$ và $\pi(s) \in A(s)$ bất kỳ với mọi $s$ không kết thúc; chọn ngưỡng dừng $\varepsilon > 0$ nhỏ.
     \Repeat
         \State \textbf{Policy Evaluation (Đánh giá chính sách):}
         \Repeat
             \State $\Delta \leftarrow 0$
-            \For{mọi trạng thái $s \in S$}
+            \For{mọi trạng thái $s \in S$ không kết thúc}
                 \State $v \leftarrow V(s)$
                 \State $V(s) \leftarrow r(s, \pi(s)) + \gamma \sum_{s' \in S} P(s' \mid s, \pi(s)) V(s')$
                 \State $\Delta \leftarrow \max\big(\Delta,\, |v - V(s)|\big)$
@@ -379,9 +379,9 @@ Theo định lý điểm bất động Banach, dãy lặp $V_{k+1} = \mathcal{T}
         \Until{$\Delta < \varepsilon$}
         \State \textbf{Policy Improvement (Cải thiện chính sách):}
         \State $\textit{policy-stable} \leftarrow \textbf{true}$
-        \For{mọi trạng thái $s \in S$}
+        \For{mọi trạng thái $s \in S$ không kết thúc}
             \State $a_{\text{old}} \leftarrow \pi(s)$
-            \State $\pi(s) \leftarrow \arg\max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V(s') \right]$
+            \State $\pi(s) \leftarrow \arg\max_{a \in A(s)} \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V(s') \right]$ (ưu tiên giữ $a_{\text{old}}$ nếu cùng cực đại)
             \If{$a_{\text{old}} \ne \pi(s)$}
                 \State $\textit{policy-stable} \leftarrow \textbf{false}$
             \EndIf
@@ -391,7 +391,7 @@ Theo định lý điểm bất động Banach, dãy lặp $V_{k+1} = \mathcal{T}
 \end{algorithmic}
 \end{algorithm}
 
-\noindent\textbf{So sánh nhanh:} Với các MDP hữu hạn, cả Value Iteration và Policy Iteration đều hội tụ về $(V^*, \pi^*)$. Với MDP kích thước nhỏ, Policy Iteration thường hội tụ sau rất ít vòng lặp; tuy nhiên, khi $|S|$ rất lớn, chi phí giải hệ $|S|$ phương trình tuyến tính ở bước Policy Evaluation trở nên đắt đỏ, nên Value Iteration (hoặc biến thể đánh giá xấp xỉ) thường được ưu tiên hơn.
+\noindent\textbf{So sánh nhanh:} Với các MDP hữu hạn, Value Iteration và Policy Iteration (khi đánh giá chính sách chính xác) đều hội tụ về $(V^*, \pi^*)$. Với MDP kích thước nhỏ, Policy Iteration thường hội tụ sau rất ít vòng lặp; tuy nhiên, khi $|S|$ rất lớn, chi phí giải hệ $|S|$ phương trình tuyến tính ở bước Policy Evaluation trở nên đắt đỏ, nên Value Iteration (hoặc biến thể đánh giá xấp xỉ) thường được ưu tiên hơn.
 
 \subsection{Model-based và Model-free Reinforcement Learning}
 Khi môi trường chưa cho trước xác suất chuyển trạng thái $P$ và hàm phần thưởng $r$, các phương pháp RL được chia thành hai hướng tiếp cận chính như tóm tắt trong Bảng~\ref{tab:mb_mf} và minh họa luồng xử lý ở Hình~\ref{fig:mb_mf}.
@@ -458,7 +458,7 @@ Với các MDP hữu hạn, mô hình được ước lượng bằng phương p
     \hat{P}(s' \mid s, a) = \frac{N(s, a, s')}{N(s, a)}, \qquad
     \hat{r}(s, a) = \frac{1}{N(s, a)} \sum_{i=1}^{N(s, a)} r_i(s, a), \label{eq:mle_model}
 \end{equation}
-trong đó $N(s, a)$ là số lần đã thực hiện hành động $a$ tại trạng thái $s$, $N(s, a, s')$ là số lần trong đó hệ thống chuyển sang $s'$, và $r_i(s, a)$ là phần thưởng quan sát được ở lần thực hiện thứ $i$. Nếu $N(s, a) = 0$ (cặp $(s, a)$ chưa từng được thử, tức tỷ lệ $0/0$ không xác định), ta quy ước $\hat{P}(s' \mid s, a) = 1/|S|$ (phân phối đều) và $\hat{r}(s, a) = 0$.
+trong đó $N(s, a)$ là số lần đã thực hiện hành động $a$ tại trạng thái $s$, $N(s, a, s')$ là số lần trong đó hệ thống chuyển sang $s'$, và $r_i(s, a)$ là phần thưởng quan sát được ở lần thực hiện thứ $i$. Ước lượng hợp lý cực đại (MLE)~\eqref{eq:mle_model} chỉ xác định khi $N(s, a) > 0$; với các cặp $(s, a)$ chưa từng được thử ($N(s, a) = 0$), ta thường gán $\hat{P}(s' \mid s, a) = 1/|S|$ (phân phối đều) và $\hat{r}(s, a) = 0$.
 
 \begin{algorithm}[H]
 \caption{Model-based RL: học mô hình xen kẽ với quy hoạch}
@@ -466,7 +466,7 @@ trong đó $N(s, a)$ là số lần đã thực hiện hành động $a$ tại t
 \begin{algorithmic}[1]
     \State Khởi tạo chính sách $\pi$ ngẫu nhiên và $V(s) \leftarrow 0$ với mọi $s \in S$.
     \Repeat
-        \State Thực thi $\pi$ trong MDP để thu thập một số quỹ đạo mới, cộng dồn vào bộ đếm $N(s, a)$, $N(s, a, s')$ và tổng phần thưởng.
+        \State Thực thi $\pi$ kết hợp cơ chế khám phá (ví dụ $\epsilon$-greedy) trong MDP để thu thập quỹ đạo mới và tăng cơ hội thăm các cặp $(s, a)$; cộng dồn vào bộ đếm $N(s, a)$, $N(s, a, s')$ và tổng phần thưởng.
         \State Cập nhật $\hat{P}$ và $\hat{r}$ từ kinh nghiệm tích lũy theo~\eqref{eq:mle_model}.
         \State Chạy Value Iteration trên mô hình ước lượng $(\hat{P}, \hat{r})$ để thu được hàm giá trị $V$ mới (khởi tạo bằng $V$ của vòng trước).
         \State Cập nhật $\pi$ thành chính sách tham lam theo $V$:
@@ -496,7 +496,7 @@ Tuy nhiên, khi không gian trạng thái lớn hoặc môi trường khó mô h
     \item $r$: phần thưởng tức thời thực tế nhận được từ môi trường sau khi thực hiện hành động $a$ tại $s$.
     \item $\gamma \in [0, 1)$: \textbf{hệ số chiết khấu (discount factor)}.
     \item $\max_{a' \in A(s')} Q(s', a')$: giá trị ước lượng của hành động tốt nhất tại trạng thái kế tiếp $s'$.
-    \item Đại lượng $\delta = \underbrace{r + \gamma \max_{a' \in A(s')} Q(s', a')}_{\text{TD target}} - Q(s, a)$ được gọi là \textbf{sai số khác biệt thời gian (TD error)}, đo độ lệch giữa ước lượng mới từ mẫu trải nghiệm và ước lượng cũ.
+    \item Đại lượng $\delta = \underbrace{r + \gamma \max_{a' \in A(s')} Q(s', a')}_{\text{TD target}} - Q(s, a)$ được gọi là \textbf{sai số khác biệt thời gian (TD error)}, đo độ lệch giữa ước lượng mới từ mẫu trải nghiệm và ước lượng cũ (nếu $s'$ là trạng thái kết thúc thì TD target chỉ bằng $r$, không lấy $\max$ trên $A(s')$ rỗng).
 \end{itemize}
 
 Cơ chế cập nhật chỉ cần đúng một bộ bốn $(s, a, r, s')$ do môi trường trả về: Agent lấy mục tiêu TD target làm xấp xỉ một mẫu cho vế phải phương trình tối ưu Bellman, rồi dịch chuyển $Q(s, a)$ dần về phía mục tiêu đó theo bước $\alpha$. Quy trình thuật toán được tóm tắt trong Thuật toán~\ref{alg:q_learning}.
@@ -505,24 +505,27 @@ Cơ chế cập nhật chỉ cần đúng một bộ bốn $(s, a, r, s')$ do m�
 \caption{Q-learning (với chiến lược $\epsilon$-greedy)}
 \label{alg:q_learning}
 \begin{algorithmic}[1]
-    \State Khởi tạo $Q(s, a) \leftarrow 0$ với mọi $s \in S, a \in A(s)$ (với trạng thái kết thúc, $Q(s_{\text{term}}, \cdot) = 0$).
+    \State Khởi tạo $Q(s, a) \leftarrow 0$ với mọi trạng thái $s$ không kết thúc và $a \in A(s)$.
     \For{mỗi tập (episode)}
         \State Khởi tạo trạng thái ban đầu $s$.
         \Repeat
             \State Chọn hành động $a \in A(s)$ theo chiến lược $\epsilon$-greedy dựa trên $Q$.
             \State Thực hiện hành động $a$, quan sát phần thưởng $r$ và trạng thái mới $s'$.
-            \State $Q(s, a) \leftarrow Q(s, a) + \alpha \left[ r + \gamma \max_{a' \in A(s')} Q(s', a') - Q(s, a) \right]$
+            \State $y \leftarrow \begin{cases} r, & \text{nếu } s' \text{ là trạng thái kết thúc,} \\ r + \gamma \max_{a' \in A(s')} Q(s', a'), & \text{ngược lại.} \end{cases}$
+            \State $Q(s, a) \leftarrow Q(s, a) + \alpha \left[ y - Q(s, a) \right]$
             \State $s \leftarrow s'$
         \Until{$s$ là trạng thái kết thúc}
     \EndFor
 \end{algorithmic}
 \end{algorithm}
 
+\noindent\textbf{Điều kiện hội tụ lý thuyết:} Với MDP hữu hạn trạng thái, hữu hạn hành động, phần thưởng bị chặn và $0 \le \gamma < 1$, Q-learning dạng bảng hội tụ về $Q^*$ với xác suất $1$ nếu mọi cặp $(s, a)$ được thăm vô hạn lần và tốc độ học $\alpha_t$ của từng cặp thỏa điều kiện Robbins--Monro ($\sum_t \alpha_t = \infty$, $\sum_t \alpha_t^2 < \infty$) (Watkins and Dayan, 1992).
+
 \subsection{Exploration và Exploitation}\label{sec:explore}
 Khi học trong môi trường chưa biết trước, Agent luôn đối mặt với bài toán cân bằng giữa hai mục tiêu đối lập:
 \begin{itemize}
     \item \textbf{Khám phá (Exploration):} thử nghiệm những hành động mới hoặc ít được chọn nhằm thu thập thêm thông tin về môi trường, tránh bỏ sót những lựa chọn tốt hơn.
-    \item \textbf{Khai thác (Exploitation):} lựa chọn hành động hiện đang có giá trị ước lượng $Q(s, a)$ cao nhất để tối đa hóa phần thưởng tức thời.
+    \item \textbf{Khai thác (Exploitation):} lựa chọn hành động hiện đang có giá trị ước lượng $Q(s, a)$ cao nhất, hướng đến tối đa hóa tổng phần thưởng chiết khấu kỳ vọng.
 \end{itemize}
 Nếu chỉ khai thác, Agent dễ bị kẹt ở chính sách dưới tối ưu; nếu chỉ khám phá, Agent sẽ liên tục thực hiện hành động kém và giảm tổng phần thưởng tích lũy.
 
