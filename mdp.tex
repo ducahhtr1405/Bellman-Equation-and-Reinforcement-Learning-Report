@@ -45,7 +45,7 @@
     {\Large \textbf{VIỆN TRÍ TUỆ NHÂN TẠO} \par}
 
     \vfill
-    \includegraphics[width=4.8cm]{uet_logo.png}
+    \includegraphics[width=4.8cm]{vnu-uet.jpg}
     \vfill
 
     {\Large \textbf{BÀI TẬP GIỮA KỲ} \par}
@@ -231,7 +231,7 @@ Chính sách xác định & $\pi(s)$ & Ánh xạ $\pi : S \mapsto A$ chọn mộ
 \subsection{Phương trình Bellman}
 Phương trình Bellman biểu diễn mối quan hệ đệ quy giữa giá trị của trạng thái hiện tại và giá trị của các trạng thái kế tiếp, là nền tảng toán học để đánh giá chính sách và tìm chính sách tối ưu.
 
-\subsubsection{Bellman Equation}
+\subsubsection{Phương trình Bellman}
 Với một chính sách Markov dừng $\pi(a \mid s)$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman} (Bellman Equation):
 \begin{equation}
     \boxed{
@@ -251,7 +251,7 @@ Trong trường hợp đặc biệt khi $\pi$ là \textbf{chính sách xác đ�
 \end{equation}
 Nếu $r(s, a)$ chỉ phụ thuộc vào trạng thái $s$ (viết thành $R(s)$), ta có thể viết được dưới dạng: $V^\pi(s) = R(s) + \gamma \sum_{s' \in S} P_{s\pi(s)}(s') V^\pi(s')$.
 
-\subsubsection{Bellman Optimality Equation}
+\subsubsection{Phương trình tối ưu Bellman}
 Thay vì lấy trung bình theo một chính sách $\pi$ cố định, hàm giá trị tối ưu $V^*$ luôn chọn hành động mang lại kỳ vọng lớn nhất. Do đó, $V^*$ thỏa mãn \textbf{phương trình tối ưu Bellman} (Bellman Optimality Equation):
 \begin{equation}
     \boxed{
@@ -408,9 +408,9 @@ Khi môi trường chưa cho trước xác suất chuyển trạng thái $P$ và
 \midrule
 Mô hình môi trường & Có sẵn hoặc học xấp xỉ mô hình môi trường. & Không cần xây dựng mô hình tường minh. \\
 \midrule
-Cách học & Ước lượng $\hat{P}(s' \mid s, a)$ và $\hat{r}(s, a)$ từ dữ liệu tương tác (ví dụ đếm tần suất chuyển trạng thái). & Học trực tiếp hàm giá trị ($V, Q$) hoặc chính sách ($\pi$) từ mẫu trải nghiệm $(s, a, r, s')$. \\
+Cách học & Ước lượng $\hat{P}(s' \mid s, a)$ và $\hat{r}(s, a)$ từ dữ liệu tương tác, cập nhật dần khi có thêm kinh nghiệm mới. & Học trực tiếp hàm giá trị ($V, Q$) hoặc chính sách ($\pi$) từ mẫu trải nghiệm $(s, a, r, s')$. \\
 \midrule
-Cơ chế sử dụng & Dùng mô hình đã học để quy hoạch (planning) tìm chính sách tối ưu. & Suy ra hành động trực tiếp từ giá trị hoặc chính sách đã học. \\
+Cơ chế sử dụng & Xen kẽ: thu thập kinh nghiệm, cập nhật mô hình ước lượng, quy hoạch (ví dụ Value Iteration) trên mô hình đó rồi cải thiện chính sách. & Suy ra hành động trực tiếp từ giá trị hoặc chính sách đã học. \\
 \midrule
 Ví dụ tiêu biểu & Planning (Value/Policy Iteration) trên mô hình đã học, Dyna-Q. & Q-learning, SARSA, Policy Gradient. \\
 \bottomrule
@@ -430,13 +430,15 @@ Ví dụ tiêu biểu & Planning (Value/Policy Iteration) trên mô hình đã h
     % Model-based flow (top)
     \node[font=\small\bfseries, anchor=east] at (-0.3, 1.35) {Model-based:};
     \node[block, fill=blue!8] (mb1) at (1.3, 1.35) {Trải nghiệm \\ $(s, a, r, s')$};
-    \node[block, fill=blue!15] (mb2) at (4.5, 1.35) {Học mô hình \\ $(\hat{P}, \hat{r})$};
-    \node[block, fill=blue!22] (mb3) at (7.7, 1.35) {Quy hoạch \\ (VI / PI)};
-    \node[block, fill=blue!30] (mb4) at (10.9, 1.35) {Chính sách $\pi$ \\ / Giá trị $V, Q$};
+    \node[block, fill=blue!15] (mb2) at (4.5, 1.35) {Cập nhật mô hình \\ $(\hat{P}, \hat{r})$};
+    \node[block, fill=blue!22] (mb3) at (7.7, 1.35) {Quy hoạch \\ (Value Iter.)};
+    \node[block, fill=blue!30] (mb4) at (10.9, 1.35) {Giá trị $V$, \\ chính sách $\pi$};
 
     \draw[->, thick] (mb1) -- (mb2);
     \draw[->, thick] (mb2) -- (mb3);
     \draw[->, thick] (mb3) -- (mb4);
+    \draw[->, thick, dashed] (mb4.north) -- ++(0, 0.75) -| (mb1.north)
+        node[pos=0.25, above, font=\scriptsize\itshape] {thực thi $\pi$ mới, thu thêm trải nghiệm, lặp lại};
 
     % Model-free flow (bottom)
     \node[font=\small\bfseries, anchor=east] at (-0.3, -0.45) {Model-free:};
@@ -451,11 +453,35 @@ Ví dụ tiêu biểu & Planning (Value/Policy Iteration) trên mô hình đã h
 \label{fig:mb_mf}
 \end{figure}
 
-Trong \textbf{Model-based RL}, Agent có thể ước lượng mô hình bằng phương pháp hợp lý cực đại (đếm tần suất):
-\[
-    \hat{P}(s' \mid s, a) = \frac{\text{số lần chuyển } (s, a) \to s'}{\text{số lần thực hiện } (s, a)}.
-\]
-Tuy nhiên, khi không gian trạng thái lớn hoặc khó mô hình hóa, sai số ước lượng mô hình có thể tích tụ khi quy hoạch. Khi đó, \textbf{Model-free RL} như Q-learning trở nên đặc biệt hữu ích vì bỏ qua bước ước lượng $P$ và học thẳng hàm $Q^*$.
+Trong \textbf{Model-based RL}, Agent thường không học hết toàn bộ mô hình rồi mới quy hoạch một lần. Vì kinh nghiệm chỉ được thu thập dần qua tương tác, mô hình ước lượng ban đầu còn thô sơ và chỉ chính xác hơn khi có thêm dữ liệu. Do đó, quy trình thường được thực hiện lặp đi lặp lại như trong Thuật toán~\ref{alg:model_based}: thực thi chính sách hiện tại để thu thêm kinh nghiệm, cập nhật mô hình ước lượng, quy hoạch trên mô hình vừa cập nhật để thu được hàm giá trị mới, rồi cải thiện chính sách theo hàm giá trị đó.
+
+Với các MDP hữu hạn, mô hình được ước lượng bằng phương pháp hợp lý cực đại (đếm tần suất) từ toàn bộ kinh nghiệm tích lũy:
+\begin{equation}
+    \hat{P}(s' \mid s, a) = \frac{N(s, a, s')}{N(s, a)}, \qquad
+    \hat{r}(s, a) = \frac{1}{N(s, a)} \sum_{i=1}^{N(s, a)} r_i(s, a), \label{eq:mle_model}
+\end{equation}
+trong đó $N(s, a)$ là số lần đã thực hiện hành động $a$ tại trạng thái $s$, $N(s, a, s')$ là số lần trong đó hệ thống chuyển sang $s'$, và $r_i(s, a)$ là phần thưởng quan sát được ở lần thực hiện thứ $i$. Nếu $N(s, a) = 0$ (cặp $(s, a)$ chưa từng được thử, tức tỷ lệ $0/0$ không xác định), ta quy ước $\hat{P}(s' \mid s, a) = 1/|S|$ (phân phối đều) và $\hat{r}(s, a) = 0$.
+
+\begin{algorithm}[H]
+\caption{Model-based RL: học mô hình xen kẽ với quy hoạch}
+\label{alg:model_based}
+\begin{algorithmic}[1]
+    \State Khởi tạo chính sách $\pi$ ngẫu nhiên và $V(s) \leftarrow 0$ với mọi $s \in S$.
+    \Repeat
+        \State Thực thi $\pi$ trong MDP để thu thập một số quỹ đạo mới, cộng dồn vào bộ đếm $N(s, a)$, $N(s, a, s')$ và tổng phần thưởng.
+        \State Cập nhật $\hat{P}$ và $\hat{r}$ từ kinh nghiệm tích lũy theo~\eqref{eq:mle_model}.
+        \State Chạy Value Iteration trên mô hình ước lượng $(\hat{P}, \hat{r})$ để thu được hàm giá trị $V$ mới (khởi tạo bằng $V$ của vòng trước).
+        \State Cập nhật $\pi$ thành chính sách tham lam theo $V$:
+        \[
+            \pi(s) \leftarrow \arg\max_{a \in A(s)} \left[ \hat{r}(s, a) + \gamma \sum_{s' \in S} \hat{P}(s' \mid s, a) V(s') \right].
+        \]
+    \Until{hội tụ}
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textbf{Lưu ý:} Ở bước Value Iteration, thay vì khởi tạo $V = 0$ trong mỗi vòng lặp lớn, ta khởi tạo bằng giá trị $V$ thu được ở vòng trước. Vì mô hình ước lượng chỉ thay đổi một chút giữa hai vòng liên tiếp nên $V$ cũ đã gần nghiệm mới, giúp Value Iteration hội tụ nhanh hơn đáng kể. Ngoài ra, nếu chỉ thực thi thuần túy chính sách tham lam thì Agent có thể không bao giờ thử một số cặp $(s, a)$ và mô hình về chúng không được cải thiện; vì vậy trong thực tế vẫn cần cơ chế khám phá như $\epsilon$-greedy (mục~\ref{sec:explore}).
+
+Tuy nhiên, khi không gian trạng thái lớn hoặc môi trường khó mô hình hóa, sai số ước lượng mô hình có thể tích tụ khi quy hoạch. Khi đó, \textbf{Model-free RL} như Q-learning trở nên đặc biệt hữu ích vì bỏ qua bước ước lượng $P$ và học thẳng hàm $Q^*$.
 
 \subsection{Q-learning}
 \textbf{Q-learning} là một thuật toán Model-free tiêu biểu dùng để học trực tiếp hàm giá trị hành động tối ưu $Q^*(s, a)$ từ các mẫu trải nghiệm $(s, a, r, s')$. Tại mỗi bước chuyển trạng thái quan sát được, giá trị $Q(s, a)$ được cập nhật theo công thức:
@@ -494,8 +520,8 @@ Cơ chế cập nhật chỉ cần đúng một bộ bốn $(s, a, r, s')$ do m�
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Exploration và Exploitation}
-Khi học trực tuyến trong môi trường chưa biết trước, Agent luôn đối mặt với bài toán cân bằng giữa hai mục tiêu đối lập:
+\subsection{Exploration và Exploitation}\label{sec:explore}
+Khi học trong môi trường chưa biết trước, Agent luôn đối mặt với bài toán cân bằng giữa hai mục tiêu đối lập:
 \begin{itemize}
     \item \textbf{Khám phá (Exploration):} thử nghiệm những hành động mới hoặc ít được chọn nhằm thu thập thêm thông tin về môi trường, tránh bỏ sót những lựa chọn tốt hơn.
     \item \textbf{Khai thác (Exploitation):} lựa chọn hành động hiện đang có giá trị ước lượng $Q(s, a)$ cao nhất để tối đa hóa phần thưởng tức thời.
@@ -517,26 +543,41 @@ Trong thực tế, $\epsilon$ thường được khởi tạo tương đối l�
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=1.55]
+\begin{tikzpicture}[
+    x=3.6cm, y=2.7cm,
+    reward/.style={
+        font=\footnotesize,
+        fill=white,
+        inner sep=2pt,
+        rounded corners=2pt
+    }
+]
     % Draw grid cells
-    \fill[blue!6] (0,1) rectangle (1,2);
+    \fill[blue!8] (0,1) rectangle (1,2);
     \fill[yellow!10] (1,1) rectangle (2,2);
     \fill[yellow!10] (0,0) rectangle (1,1);
-    \fill[green!18] (1,0) rectangle (2,1);
+    \fill[green!16] (1,0) rectangle (2,1);
 
-    \draw[thick] (0,0) grid (2,2);
+    % Draw 2x2 grid borders
+    \draw[thick] (0,0) rectangle (2,2);
+    \draw[thick] (1,0) -- (1,2);
+    \draw[thick] (0,1) -- (2,1);
 
-    % Labels
-    \node[align=center] at (0.5, 1.5) {\textbf{$s_1$} \\ {\scriptsize (Bắt đầu)}};
+    % State labels
+    \node[align=center] at (0.5, 1.5) {\textbf{$s_1$} \\[2pt] {\scriptsize (Bắt đầu)}};
     \node[align=center] at (1.5, 1.5) {\textbf{$s_2$}};
     \node[align=center] at (0.5, 0.5) {\textbf{$s_3$}};
-    \node[align=center] at (1.5, 0.5) {\textbf{$s_4$} \\ {\scriptsize (Đích, $V=0$)}};
+    \node[align=center] at (1.5, 0.5) {\textbf{$s_4$} \\[2pt] {\scriptsize (Đích, $V=0$)}};
 
     % Reward arrows
-    \draw[-{Stealth[length=2.2mm]}, thick, green!50!black] (1.5, 1.25) -- node[right, font=\scriptsize] {$D: +8$} (1.5, 0.82);
-    \draw[-{Stealth[length=2.2mm]}, thick, green!50!black] (0.72, 0.5) -- node[above, font=\scriptsize] {$R: +10$} (1.18, 0.5);
-    \draw[-{Stealth[length=2.2mm]}, thick, gray!70!black] (0.72, 1.5) -- node[above, font=\scriptsize] {$R: -1$} (1.28, 1.5);
-    \draw[-{Stealth[length=2.2mm]}, thick, gray!70!black] (0.5, 1.22) -- node[left, font=\scriptsize] {$D: -1$} (0.5, 0.72);
+    \draw[-{Stealth[length=2.4mm]}, thick, gray!70!black]
+        (0.75, 1.5) -- node[above=4pt, reward, text=gray!70!black] {$R: -1$} (1.25, 1.5);
+    \draw[-{Stealth[length=2.4mm]}, thick, gray!70!black]
+        (0.5, 1.24) -- node[left=4pt, reward, text=gray!70!black] {$D: -1$} (0.5, 0.72);
+    \draw[-{Stealth[length=2.4mm]}, thick, green!50!black]
+        (1.5, 1.28) -- node[right=4pt, reward, text=green!45!black] {$D: +8$} (1.5, 0.72);
+    \draw[-{Stealth[length=2.4mm]}, thick, green!50!black]
+        (0.74, 0.5) -- node[above=4pt, reward, text=green!45!black] {$R: +10$} (1.24, 0.5);
 \end{tikzpicture}
 \caption{Môi trường Gridworld $2 \times 2$ với trạng thái kết thúc $s_4$.}
 \label{fig:gridworld}
@@ -546,7 +587,7 @@ Trong thực tế, $\epsilon$ thường được khởi tạo tương đối l�
 \begin{itemize}
     \item \textbf{Tập trạng thái:} $S = \{s_1, s_2, s_3, s_4\}$, trong đó $s_4$ là trạng thái kết thúc nên $V(s_4) = 0$.
     \item \textbf{Tập hành động:} $A = \{R \text{ (phải)}, \; D \text{ (xuống)}\}$. Hệ số chiết khấu $\gamma = 0.9$.
-    \item \textbf{Xác suất chuyển trạng thái (có trượt):} khi thực hiện hành động hợp lệ không đụng tường, tác tử đi đúng hướng với xác suất $0.8$ và đứng yên với xác suất $0.2$; nếu hướng đi đụng tường, tác tử đứng yên với xác suất $1.0$. Cụ thể:
+    \item \textbf{Xác suất chuyển trạng thái:} khi thực hiện hành động hợp lệ không đụng tường, tác tử đi đúng hướng với xác suất $0.8$ và đứng yên với xác suất $0.2$; nếu hướng đi đụng tường, tác tử đứng yên với xác suất $1.0$. Cụ thể:
     \begin{itemize}
         \item Tại $s_1$: $P(s_2 \mid s_1, R) = 0.8$, $P(s_1 \mid s_1, R) = 0.2$; $P(s_3 \mid s_1, D) = 0.8$, $P(s_1 \mid s_1, D) = 0.2$.
         \item Tại $s_2$: $P(s_4 \mid s_2, D) = 0.8$, $P(s_2 \mid s_2, D) = 0.2$; $P(s_2 \mid s_2, R) = 1.0$.
@@ -608,29 +649,75 @@ $V^*$ (chính xác) & $9.488$ & $9.756$ & $12.195$ & $0.000$ & -- \\
 \end{tabular}
 \end{table}
 
-\noindent\textbf{4. Minh họa cập nhật Q-learning khi không biết mô hình:}
-Giả sử Agent không biết trước $P$ và $r$, khởi tạo toàn bộ bảng $Q(s, a) = 0$, chọn tốc độ học $\alpha = 0.5$ và $\gamma = 0.9$. Xét hai mẫu trải nghiệm thu được liên tiếp:
+\noindent\textbf{4. Minh họa các lượt cập nhật Q-learning khi không biết mô hình:}
+Giả sử Agent không biết trước ma trận xác suất chuyển $P$ và hàm phần thưởng $r$, khởi tạo toàn bộ bảng $Q(s, a) = 0$ (riêng trạng thái kết thúc luôn có $Q(s_4, \cdot) = 0$), chọn tốc độ học $\alpha = 0.5$ và $\gamma = 0.9$. Ta theo dõi 5 tập (episode) tương tác liên tiếp bắt đầu từ $s_1$ đến khi chạm đích $s_4$, áp dụng quy tắc cập nhật~\eqref{eq:q_learning} sau từng bước:
 \begin{itemize}
-    \item \textit{Mẫu 1:} $(s_3, R, r = +10, s_4)$. Áp dụng công thức~\eqref{eq:q_learning}:
-    \[
-        Q(s_3, R) \leftarrow 0 + 0.5 \left[ 10 + 0.9 \max_{a'} Q(s_4, a') - 0 \right] = 0.5 \times 10 = 5.0.
-    \]
-    \item \textit{Mẫu 2:} $(s_1, D, r = -1, s_3)$. Tại thời điểm này $\max_{a'} Q(s_3, a') = Q(s_3, R) = 5.0$, do đó:
-    \[
-        Q(s_1, D) \leftarrow 0 + 0.5 \left[ -1 + 0.9 \times 5.0 - 0 \right] = 0.5 \times 3.5 = 1.75.
-    \]
+    \item \textit{Tập 1} ($s_1 \xrightarrow{R,\,-1} s_2 \xrightarrow{D,\,+8} s_4$ -- khám phá nhánh trên):
+    \begin{align*}
+        (s_1, R, -1, s_2):\; Q(s_1, R) &\leftarrow 0 + 0.5\big[-1 + 0.9 \max_{a'} Q(s_2, a') - 0\big] = -0.500, \\
+        (s_2, D, +8, s_4):\; Q(s_2, D) &\leftarrow 0 + 0.5\big[8 + 0.9 \cdot 0 - 0\big] = 4.000.
+    \end{align*}
+    \item \textit{Tập 2} ($s_1 \xrightarrow{D,\,-1} s_3 \xrightarrow{R,\,+10} s_4$ -- khám phá nhánh dưới):
+    \begin{align*}
+        (s_1, D, -1, s_3):\; Q(s_1, D) &\leftarrow 0 + 0.5\big[-1 + 0.9 \cdot 0 - 0\big] = -0.500, \\
+        (s_3, R, +10, s_4):\; Q(s_3, R) &\leftarrow 0 + 0.5\big[10 + 0.9 \cdot 0 - 0\big] = 5.000.
+    \end{align*}
+    \item \textit{Tập 3} ($s_1 \xrightarrow{R,\,-1} s_2 \xrightarrow{D,\,+8} s_4$ -- lặp lại nhánh trên, giá trị từ $s_2$ bắt đầu lan ngược về $s_1$):
+    \begin{align*}
+        (s_1, R, -1, s_2):\; Q(s_1, R) &\leftarrow -0.500 + 0.5\big[-1 + 0.9 \cdot 4.000 - (-0.500)\big] = 1.050, \\
+        (s_2, D, +8, s_4):\; Q(s_2, D) &\leftarrow 4.000 + 0.5\big[8 + 0 - 4.000\big] = 6.000.
+    \end{align*}
+    \item \textit{Tập 4} ($s_1 \xrightarrow{D,\,-1} s_3 \xrightarrow{R,\,+10} s_3 \xrightarrow{R,\,+10} s_4$ -- lặp lại nhánh dưới và gặp tình huống trượt đứng yên tại $s_3$ với xác suất $0.2$):
+    \begin{align*}
+        (s_1, D, -1, s_3):\; Q(s_1, D) &\leftarrow -0.500 + 0.5\big[-1 + 0.9 \cdot 5.000 - (-0.500)\big] = 1.500, \\
+        (s_3, R, +10, s_3):\; Q(s_3, R) &\leftarrow 5.000 + 0.5\big[10 + 0.9 \cdot 5.000 - 5.000\big] = 9.750, \\
+        (s_3, R, +10, s_4):\; Q(s_3, R) &\leftarrow 9.750 + 0.5\big[10 + 0 - 9.750\big] = 9.875.
+    \end{align*}
+    \item \textit{Tập 5} ($s_1 \xrightarrow{D,\,-1} s_3 \xrightarrow{R,\,+10} s_4$ -- khai thác hành động $D$ tại $s_1$ vì $Q(s_1, D) > Q(s_1, R)$):
+    \begin{align*}
+        (s_1, D, -1, s_3):\; Q(s_1, D) &\leftarrow 1.500 + 0.5\big[-1 + 0.9 \cdot 9.875 - 1.500\big] = 4.694, \\
+        (s_3, R, +10, s_4):\; Q(s_3, R) &\leftarrow 9.875 + 0.5\big[10 + 0 - 9.875\big] = 9.938.
+    \end{align*}
 \end{itemize}
-Qua ví dụ này, ta thấy ngay cả khi chỉ nhận được phần thưởng tức thời âm $r = -1$ ở bước $(s_1, D)$, giá trị $Q(s_1, D)$ vẫn tăng lên $+1.75$ nhờ thông tin giá trị tương lai $Q(s_3, R)$ được lan truyền ngược lại mà hoàn toàn không cần biết ma trận xác suất chuyển $P$.
+
+Diễn tiến bảng $Q$ sau từng tập được tổng hợp trong Bảng~\ref{tab:ql_gridworld} (hai hành động đụng tường $(s_2, R)$ và $(s_3, D)$ chưa được chọn trong 5 tập này nên giữ nguyên giá trị $0.000$).
+
+\begin{table}[H]
+\centering
+\caption{Diễn tiến bảng $Q(s, a)$ qua 5 tập đầu của Q-learning ($\alpha = 0.5$, $\gamma = 0.9$) trên Gridworld $2 \times 2$.}
+\label{tab:ql_gridworld}
+\begin{tabular}{@{}l r r r r c@{}}
+\toprule
+\textbf{Thời điểm} & $Q(s_1, R)$ & $Q(s_1, D)$ & $Q(s_2, D)$ & $Q(s_3, R)$ & \textbf{Tham lam tại $s_1$} \\
+\midrule
+Khởi tạo & $0.000$ & $0.000$ & $0.000$ & $0.000$ & -- \\
+Sau Tập 1 & $-0.500$ & $0.000$ & $4.000$ & $0.000$ & $D$ \\
+Sau Tập 2 & $-0.500$ & $-0.500$ & $4.000$ & $5.000$ & $R$ hoặc $D$ \\
+Sau Tập 3 & $1.050$ & $-0.500$ & $6.000$ & $5.000$ & $R$ \\
+Sau Tập 4 & $1.050$ & $1.500$ & $6.000$ & $9.875$ & $D$ \\
+Sau Tập 5 & $1.050$ & $4.694$ & $6.000$ & $9.938$ & $D$ \\
+\midrule
+$Q^*$ (chính xác) & $7.732$ & $9.488$ & $9.756$ & $12.195$ & $D$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Qua chuỗi 5 tập cập nhật trên, có thể rút ra ba điểm cốt lõi của Q-learning:
+\begin{itemize}
+    \item \textbf{Cơ chế lan truyền ngược giá trị:} ở Tập 1 và Tập 2, phần thưởng lớn ở cuối đường đi ($+8, +10$) mới cập nhật được cho $s_2, s_3$ nên $Q(s_1, \cdot)$ vẫn mang giá trị âm. Từ Tập 3 trở đi, giá trị tại $s_2, s_3$ được lan ngược về $s_1$ qua hạng tử $\gamma \max_{a'} Q(s', a')$, đẩy $Q(s_1, R)$ và $Q(s_1, D)$ tăng dương dù phần thưởng tức thời tại $s_1$ là $-1$.
+    \item \textbf{Học hoàn toàn không cần mô hình:} ngay cả tính ngẫu nhiên của môi trường (bước trượt đứng yên $(s_3, R, +10, s_3)$ ở Tập 4) cũng tự động được phản ánh vào $Q(s_3, R)$ thông qua mẫu trải nghiệm mà không cần biết ma trận $P$.
+    \item \textbf{Khám phá tốt chính sách tối ưu:}  khi tiếp tục tương tác nhiều tập hơn kết hợp giảm dần $\alpha$ và $\epsilon$, các ước lượng $Q(s, a)$ sẽ tiến dần về giá trị chính xác $Q^*(s, a)$.
+\end{itemize}
 
 % ====================================================================
-\section{Kết luận}
+\section{Tổng kết}
 Báo cáo đã trình bày có hệ thống mối liên hệ xuyên suốt từ mô hình toán học đến các thuật toán học tăng cường:
 \[
     \text{MDP} \;\rightarrow\; \text{Phương trình Bellman} \;\rightarrow\; \text{Tối ưu chính sách} \;\rightarrow\; \text{Reinforcement Learning}.
 \]
-Ba trục kiến thức cốt lõi cần nắm vững gồm:
+Kiến thức chính được tóm gọn trong ba mục chính sau:
 \begin{enumerate}
-    \item \textbf{Phương trình Bellman:} công cụ toán học nền tảng để đánh giá một chính sách bất kỳ (Bellman Expectation) và đặc trưng hóa hàm giá trị cùng chính sách tối ưu (Bellman Optimality), kết hợp với hàm giá trị hành động $Q(s, a)$ làm cầu nối trực tiếp sang các thuật toán học không mô hình.
+    \item \textbf{Phương trình Bellman:} công cụ toán học nền tảng cho các thuật toán Reinforcement Learning
     \item \textbf{Dynamic Programming:} các thuật toán \textit{Value Iteration} và \textit{Policy Iteration} giải chính xác hoặc xấp xỉ MDP khi đã biết đầy đủ mô hình môi trường $(P, r)$, với sự đảm bảo hội tụ nhờ tính chất ánh xạ co khi $0 \le \gamma < 1$.
     \item \textbf{Reinforcement Learning:} mở rộng bài toán sang tình huống thực tế khi mô hình môi trường chưa được biết đầy đủ, cho phép Agent học quyết định từ dữ liệu tương tác (qua hướng Model-based hoặc Model-free như \textit{Q-learning}) và cân bằng giữa khám phá và khai thác bằng chiến lược $\epsilon$-greedy.
 \end{enumerate}
@@ -638,7 +725,7 @@ Ba trục kiến thức cốt lõi cần nắm vững gồm:
 % ====================================================================
 \section{Tài liệu tham khảo}
 \begin{itemize}
-    \item PGS.TS. Trần Nam Trung, \textit{Bài giảng Bài 13 -- Cơ sở toán học của Trí tuệ nhân tạo (UET.AI2012)}, Trường Đại học Công nghệ -- ĐHQGHN.
+    \item \textit{Bài giảng Bài 13 -- Cơ sở toán học của Trí tuệ nhân tạo (UET.AI2012)}, Trường Đại học Công nghệ -- ĐHQGHN.
     \item Richard S. Sutton \& Andrew G. Barto, \textit{Reinforcement Learning: An Introduction}, ấn bản thứ 2, MIT Press, 2018.
     \item Andrew Ng \& Tengyu Ma, \textit{CS229 Lecture Notes -- Chapter 15: Reinforcement Learning}, Stanford University, Spring 2022.
 \end{itemize}

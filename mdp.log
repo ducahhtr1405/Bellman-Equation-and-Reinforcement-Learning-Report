@@ -1,10 +1,10 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (MiKTeX 26.5) (preloaded format=xelatex 2026.12.18)  20 DEC 2026 17:06
+This is XeTeX, Version 3.141592653-2.6-0.999998 (MiKTeX 26.5) (preloaded format=xelatex 2026.12.18)  21 DEC 2026 12:05
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**./mdp.tex
-(mdp.tex
+**d:/Code/Bellman-Equation-and-Reinforcement-Learning-Report/mdp.tex
+(d:/Code/Bellman-Equation-and-Reinforcement-Learning-Report/mdp.tex
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-11-26>
 (D:\MiKTex\tex/latex/base\article.cls
@@ -870,8 +870,8 @@ Package hyperref Info: Link coloring ON on input line 25.
 \openout4 = `mdp.out'.
 
 Package babel Info: Main language set to 'vietnamese'.
-File: uet_logo.png Graphic file (type bmp)
-<uet_logo.png>
+File: vnu-uet.jpg Graphic file (type bmp)
+<vnu-uet.jpg>
 LaTeX Font Info:    Trying to load font information for U+msa on input line 58.
 
  (D:\MiKTex\tex/latex/amsfonts\umsa.fd
@@ -906,21 +906,21 @@ Underfull \hbox (badness 3088) in paragraph at lines 415--415
 []|\TU/LatinModernRoman(0)/m/n/12 Planning (Value/Policy Itera-
  []
 
-[10] [11] [12] [13] [14] (mdp.aux)
+[10] [11] [12] [13] [14] [15] [16] (mdp.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-11-26>
  ***********
 Package rerunfilecheck Info: File `mdp.out' has not changed.
-(rerunfilecheck)             Checksum: D3FA572CFCD410F01F5F66874A7774FE;4096.
+(rerunfilecheck)             Checksum: 7BA813FEBD7569156D27C364A843F726;4149.
  ) 
 Here is how much of TeX's memory you used:
- 26262 strings out of 402353
- 527702 string characters out of 5438506
- 1004432 words of memory out of 5000000
- 55218 multiletter control sequences out of 15000+600000
- 635927 words of font info for 98 fonts, out of 8000000 for 9000
+ 26272 strings out of 402353
+ 528005 string characters out of 5438506
+ 1006818 words of memory out of 5000000
+ 55226 multiletter control sequences out of 15000+600000
+ 636989 words of font info for 104 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 92i,12n,104p,680b,877s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 92i,12n,104p,737b,877s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on mdp.pdf (15 pages).
+Output written on mdp.pdf (17 pages).
