@@ -493,7 +493,7 @@ Tuy nhiên, khi không gian trạng thái lớn hoặc môi trường khó mô h
 \begin{itemize}
     \item $Q(s, a)$: ước lượng hiện tại của giá trị kỳ vọng khi thực hiện hành động $a$ tại trạng thái $s$.
     \item $\alpha \in (0, 1]$: \textbf{tốc độ học (learning rate)}, điều khiển mức độ cập nhật từ mẫu mới so với giá trị cũ.
-    \item $r$: phần thưởng tức thời thực tế nhận được từ môi trường sau khi thực hiện hành động $a$ tại $s$.
+    \item $r$: phần thưởng tức thời thực tế nhận được từ môi trường sau khi thực hiện hành động $a$ tại $s$ (không phải ước lượng giá trị r khi hành động $a$ tại $s$ như $r(s, a)$).
     \item $\gamma \in [0, 1)$: \textbf{hệ số chiết khấu (discount factor)}.
     \item $\max_{a' \in A(s')} Q(s', a')$: giá trị ước lượng của hành động tốt nhất tại trạng thái kế tiếp $s'$.
     \item Đại lượng $\delta = \underbrace{r + \gamma \max_{a' \in A(s')} Q(s', a')}_{\text{TD target}} - Q(s, a)$ được gọi là \textbf{sai số khác biệt thời gian (TD error)}, đo độ lệch giữa ước lượng mới từ mẫu trải nghiệm và ước lượng cũ (nếu $s'$ là trạng thái kết thúc thì TD target chỉ bằng $r$, không lấy $\max$ trên $A(s')$ rỗng).
@@ -519,7 +519,7 @@ Cơ chế cập nhật chỉ cần đúng một bộ bốn $(s, a, r, s')$ do m�
 \end{algorithmic}
 \end{algorithm}
 
-\noindent\textbf{Điều kiện hội tụ lý thuyết:} Với MDP hữu hạn trạng thái, hữu hạn hành động, phần thưởng bị chặn và $0 \le \gamma < 1$, Q-learning dạng bảng hội tụ về $Q^*$ với xác suất $1$ nếu mọi cặp $(s, a)$ được thăm vô hạn lần và tốc độ học $\alpha_t$ của từng cặp thỏa điều kiện Robbins--Monro ($\sum_t \alpha_t = \infty$, $\sum_t \alpha_t^2 < \infty$) (Watkins and Dayan, 1992).
+\noindent\textbf{Điều kiện hội tụ lý thuyết:} Với MDP hữu hạn trạng thái, hữu hạn hành động, phần thưởng bị chặn và $0 \le \gamma < 1$, Q-learning dạng bảng hội tụ về $Q^*$ với xác suất $1$ nếu mọi cặp $(s, a)$ được thăm vô hạn lần và tốc độ học $\alpha_t$ của từng cặp thỏa điều kiện Robbins--Monro ($\sum_t \alpha_t = \infty$, $\sum_t \alpha_t^2 < \infty$) (Watkins \& Dayan, 1992).
 
 \subsection{Exploration và Exploitation}\label{sec:explore}
 Khi học trong môi trường chưa biết trước, Agent luôn đối mặt với bài toán cân bằng giữa hai mục tiêu đối lập:
@@ -682,7 +682,6 @@ Giả sử Agent không biết trước ma trận xác suất chuyển $P$ và h
     \end{align*}
 \end{itemize}
 
-Diễn tiến bảng $Q$ sau từng tập được tổng hợp trong Bảng~\ref{tab:ql_gridworld} (hai hành động đụng tường $(s_2, R)$ và $(s_3, D)$ chưa được chọn trong 5 tập này nên giữ nguyên giá trị $0.000$).
 
 \begin{table}[H]
 \centering
@@ -730,6 +729,7 @@ Kiến thức chính được tóm gọn trong ba mục chính sau:
     \item \textit{Bài giảng Bài 13 -- Cơ sở toán học của Trí tuệ nhân tạo (UET.AI2012)}, Trường Đại học Công nghệ -- ĐHQGHN.
     \item Richard S. Sutton \& Andrew G. Barto, \textit{Reinforcement Learning: An Introduction}, ấn bản thứ 2, MIT Press, 2018.
     \item Andrew Ng \& Tengyu Ma, \textit{CS229 Lecture Notes -- Chapter 15: Reinforcement Learning}, Stanford University, Spring 2022.
+    \item Watkins, C. J. C. H., \& Dayan, P. (1992). Technical Note: Q-Learning. Machine Learning, 8, 279–292. https://doi.org/10.1007/BF00992698.
 \end{itemize}
 
 \end{document}
