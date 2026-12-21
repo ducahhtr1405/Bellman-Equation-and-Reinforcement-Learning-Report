@@ -22,3 +22,6 @@
 # Editor and build configuration
 .latexmkrc
 .vscode/
+
+# Images
+*.jpg
