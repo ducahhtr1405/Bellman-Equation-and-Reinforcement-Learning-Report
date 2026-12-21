@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (MiKTeX 26.5) (preloaded format=xelatex 2026.12.18)  21 DEC 2026 12:05
+This is XeTeX, Version 3.141592653-2.6-0.999998 (MiKTeX 26.5) (preloaded format=xelatex 2026.12.18)  21 DEC 2026 15:38
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -889,20 +889,20 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 \openout5 = `mdp.toc'.
 
  [1] [2] [3]
-Underfull \hbox (badness 4441) in paragraph at lines 206--206
+Underfull \hbox (badness 4441) in paragraph at lines 204--204
 []|\TU/LatinModernRoman(0)/m/n/12 Chính sách Markov
  []
 
 [4] [5] [6] [7]
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 331.
+put line 329.
  [8] [9]
-Underfull \hbox (badness 10000) in paragraph at lines 409--409
+Underfull \hbox (badness 10000) in paragraph at lines 407--407
 []|\TU/LatinModernRoman(0)/m/n/12 Mô hình môi
  []
 
 
-Underfull \hbox (badness 3088) in paragraph at lines 415--415
+Underfull \hbox (badness 3088) in paragraph at lines 413--413
 []|\TU/LatinModernRoman(0)/m/n/12 Planning (Value/Policy Itera-
  []
 
@@ -912,12 +912,12 @@ LaTeX2e <2026-11-01>
 L3 programming layer <2026-11-26>
  ***********
 Package rerunfilecheck Info: File `mdp.out' has not changed.
-(rerunfilecheck)             Checksum: 7BA813FEBD7569156D27C364A843F726;4149.
+(rerunfilecheck)             Checksum: DCB3194E4AD5D51662EE9D92867DC922;4201.
  ) 
 Here is how much of TeX's memory you used:
  26272 strings out of 402353
  528005 string characters out of 5438506
- 1006818 words of memory out of 5000000
+ 1008886 words of memory out of 5000000
  55226 multiletter control sequences out of 15000+600000
  636989 words of font info for 104 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191

@@ -108,8 +108,6 @@ $Q^\pi(s, a)$ & giá trị khi thực hiện hành động $a$ tại trạng th�
 $Q^*(s, a)$ & giá trị tối ưu của cặp trạng thái -- hành động $(s, a)$ \\
 $Q(s, a)$ & ước lượng (bảng giá trị) của $Q^*(s, a)$ trong Q-learning \\
 $\mathcal{T}$ & toán tử tối ưu Bellman (Bellman optimality operator) \\
-$\Delta$ & sai số thay đổi lớn nhất $\max_{s \in S} |V_{k+1}(s) - V_k(s)|$ \\
-$\varepsilon$ & ngưỡng dừng thuật toán Value Iteration ($\varepsilon > 0$) \\[6pt]
 
 $\alpha$ & tốc độ học (learning rate) \\
 $\delta$ & sai số khác biệt thời gian (TD error) \\
@@ -146,11 +144,11 @@ Một quá trình quyết định Markov (Markov Decision Process -- MDP) là m�
 \]
 Dọc theo quỹ đạo trạng thái -- hành động này, tổng phần thưởng chiết khấu (discounted return) thu được là:
 \[
-    G_0 = r(s_0, a_0) + \gamma r(s_1, a_1) + \gamma^2 r(s_2, a_2) + \cdots = \sum_{t=0}^{\infty} \gamma^t r(s_t, a_t).
+    G_0 = R_1 + \gamma R_2 + \gamma^2 R_3 + \cdots = \sum_{t=0}^{\infty} \gamma^t R_{t+1}.
 \]
 Mục tiêu của bài toán ra quyết định tuần tự là lựa chọn các hành động theo thời gian sao cho tối đa hóa kỳ vọng của tổng phần thưởng chiết khấu:
 \[
-    \mathbb{E}\left[ \sum_{t=0}^{\infty} \gamma^t r(S_t, A_t) \right].
+    \mathbb{E}\left[ \sum_{t=0}^{\infty} \gamma^t R_{t+1} \right].
 \]
 Do $0 \le \gamma < 1$, phần thưởng ở bước thời gian $t$ được nhân với hệ số $\gamma^t$ giảm dần theo $t$. Điều này vừa đảm bảo chuỗi tổng hội tụ, vừa khuyến khích tác tử thu về phần thưởng dương càng sớm càng tốt và trì hoãn phần thưởng âm càng muộn càng tốt.
 
@@ -221,7 +219,7 @@ Chính sách xác định & $\pi(s)$ & Ánh xạ $\pi : S \mapsto A$ chọn mộ
 
 \noindent\textbf{Hàm giá trị trạng thái (State-value function):} Với một chính sách $\pi$, hàm giá trị $V^\pi(s)$ đo lường tổng phần thưởng chiết khấu kỳ vọng thu được khi bắt đầu tại trạng thái $s$ và hành động theo chính sách $\pi$:
 \[
-    V^\pi(s) = \mathbb{E}_\pi\left[ \sum_{t=0}^{\infty} \gamma^t r(S_t, A_t) \;\middle|\; S_0 = s \right].
+    V^\pi(s) = \mathbb{E}_\pi\left[ \sum_{t=0}^{\infty} \gamma^t R_{t+1} \;\middle|\; S_0 = s \right].
 \]
 \textbf{Hàm giá trị tối ưu (Optimal state-value function)} là giá trị lớn nhất có thể đạt được tại trạng thái $s$ xét trên mọi chính sách $\pi$:
 \begin{equation}
@@ -231,8 +229,8 @@ Chính sách xác định & $\pi(s)$ & Ánh xạ $\pi : S \mapsto A$ chọn mộ
 \subsection{Phương trình Bellman}
 Phương trình Bellman biểu diễn mối quan hệ đệ quy giữa giá trị của trạng thái hiện tại và giá trị của các trạng thái kế tiếp, là nền tảng toán học để đánh giá chính sách và tìm chính sách tối ưu.
 
-\subsubsection{Phương trình Bellman}
-Với một chính sách Markov dừng $\pi(a \mid s)$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình Bellman} (Bellman Equation):
+\subsubsection{Phương trình kỳ vọng Bellman}
+Với một chính sách Markov dừng $\pi(a \mid s)$ cố định, hàm giá trị $V^\pi$ thỏa mãn \textbf{phương trình kỳ vọng Bellman} (Bellman Expectation Equation):
 \begin{equation}
     \boxed{
         V^\pi(s) = \sum_{a \in A(s)} \pi(a \mid s) \left[ r(s, a) + \gamma \sum_{s' \in S} P(s' \mid s, a) V^\pi(s') \right]
@@ -300,7 +298,7 @@ Cơ chế hoạt động của RL gắn chặt với mô hình MDP đã trình b
     \item \textbf{State ($S_t$):} biểu diễn tình huống hiện tại của môi trường mà Agent quan sát được.
     \item \textbf{Action ($A_t$):} quyết định mà Agent thực hiện tại bước thời gian $t$.
     \item \textbf{Reward ($R_{t+1}$):} tín hiệu phản hồi vô hướng từ môi trường cho biết hành động vừa rồi tốt hay xấu.
-    \item \textbf{Policy ($\pi$):} chiến lược hành động của Agent ánh xạ từ trạng thái sang hành động.
+    \item \textbf{Policy ($\pi$):} chính sách ra quyết định của Agent, quy định xác suất lựa chọn các hành động tại trạng thái hiện tại. Đối với chính sách xác định, mỗi trạng thái được ánh xạ tới một hành động cụ thể.
 \end{itemize}
 Khác với học có giám sát (không có nhãn hành động đúng cho từng bước), Agent trong RL cần tìm chính sách $\pi^*$ nhằm tối đa hóa tổng phần thưởng chiết khấu kỳ vọng $\mathbb{E}\left[\sum_{t=0}^\infty \gamma^t R_{t+1}\right]$.
 
@@ -605,12 +603,13 @@ Xét chính sách xác định $\pi$ chọn $\pi(s_1) = R$, $\pi(s_2) = D$, $\pi
 \end{align*}
 
 \noindent\textbf{2. Tìm chính sách tối ưu bằng Bellman Optimality:}
-Dễ thấy tại $s_2$ chọn $D$ và tại $s_3$ chọn $R$ luôn tối ưu hơn đụng tường, do đó $V^*(s_2) \approx 9.756$ và $V^*(s_3) \approx 12.195$. Tại trạng thái $s_1$, so sánh hai nhánh hành động trong~\eqref{eq:bellman_opt}:
+Dễ thấy tại $s_2$ chọn $D$ và tại $s_3$ chọn $R$ luôn tối ưu hơn đụng tường, do đó $V^*(s_2) = Q^*(s_2, D) \approx 9.756$ và $V^*(s_3) = Q^*(s_3, R) \approx 12.195$. Tại trạng thái $s_1$, do vế phải của phương trình~\eqref{eq:bellman_opt} có chứa chính $V^*(s_1)$ (ứng với xác suất $0.2$ đứng yên), ta giả sử $D$ là hành động tối ưu, giải tìm $V^*(s_1)$ rồi kiểm tra lại với hành động $R$:
 \begin{itemize}
-    \item Chọn $R$ (sang $s_2$): $V_R^*(s_1) = -1 + 0.9\big(0.8 V^*(s_2) + 0.2 V_R^*(s_1)\big) \implies V_R^*(s_1) \approx 7.347$.
-    \item Chọn $D$ (xuống $s_3$): $V_D^*(s_1) = -1 + 0.9\big(0.8 V^*(s_3) + 0.2 V_D^*(s_1)\big) \implies V_D^*(s_1) \approx 9.488$.
+    \item Giả sử chọn $D$ (xuống $s_3$):
+    $V^*(s_1) = Q^*(s_1, D) = -1 + 0.9\big(0.8 V^*(s_3) + 0.2 V^*(s_1)\big)$, suy ra $0.82 V^*(s_1) \approx 7.780 \implies V^*(s_1) \approx 9.488$.
+    \item Kiểm tra hành động $R$ (sang $s_2$): $Q^*(s_1, R) = -1 + 0.9\big(0.8 V^*(s_2) + 0.2 V^*(s_1)\big) \approx -1 + 0.9(0.8 \cdot 9.756 + 0.2 \cdot 9.488) \approx 7.732 < 9.488$, nên giả thiết là đúng.
 \end{itemize}
-Vậy giá trị tối ưu tại $s_1$ là $V^*(s_1) \approx 9.488$ và chính sách tối ưu là $\pi^*(s_1) = D$, $\pi^*(s_2) = D$, $\pi^*(s_3) = R$.
+Vậy giá trị tối ưu tại $s_1$ là $V^*(s_1) \approx 9.488$ và chính sách tối ưu là $\pi^*(s_1) = D$, $\pi^*(s_2) = D$, $\pi^*(s_3) = R$. 
 
 \noindent\textbf{3. Các vòng lặp đầu của Value Iteration (đồng bộ):}
 Khởi tạo $V_0 = (0, 0, 0, 0)$. Áp dụng cập nhật đồng bộ~\eqref{eq:vi_update}:
@@ -662,12 +661,12 @@ Giả sử Agent không biết trước ma trận xác suất chuyển $P$ và h
         (s_1, D, -1, s_3):\; Q(s_1, D) &\leftarrow 0 + 0.5\big[-1 + 0.9 \cdot 0 - 0\big] = -0.500, \\
         (s_3, R, +10, s_4):\; Q(s_3, R) &\leftarrow 0 + 0.5\big[10 + 0.9 \cdot 0 - 0\big] = 5.000.
     \end{align*}
-    \item \textit{Tập 3} ($s_1 \xrightarrow{R,\,-1} s_2 \xrightarrow{D,\,+8} s_4$ -- lặp lại nhánh trên, giá trị từ $s_2$ bắt đầu lan ngược về $s_1$):
+    \item \textit{Tập 3} ($s_1 \xrightarrow{R,\,-1} s_2 \xrightarrow{D,\,+8} s_4$ -- lặp lại nhánh trên):
     \begin{align*}
         (s_1, R, -1, s_2):\; Q(s_1, R) &\leftarrow -0.500 + 0.5\big[-1 + 0.9 \cdot 4.000 - (-0.500)\big] = 1.050, \\
         (s_2, D, +8, s_4):\; Q(s_2, D) &\leftarrow 4.000 + 0.5\big[8 + 0 - 4.000\big] = 6.000.
     \end{align*}
-    \item \textit{Tập 4} ($s_1 \xrightarrow{D,\,-1} s_3 \xrightarrow{R,\,+10} s_3 \xrightarrow{R,\,+10} s_4$ -- lặp lại nhánh dưới và gặp tình huống trượt đứng yên tại $s_3$ với xác suất $0.2$):
+    \item \textit{Tập 4} ($s_1 \xrightarrow{D,\,-1} s_3 \xrightarrow{R,\,+10} s_3 \xrightarrow{R,\,+10} s_4$ -- chọn $D$ tại $s_1$ là bước \textit{khám phá} theo $\epsilon$-greedy dù lúc này $Q(s_1, R) = 1.050 > Q(s_1, D) = -0.500$; sau đó gặp tình huống trượt đứng yên tại $s_3$ với xác suất $0.2$):
     \begin{align*}
         (s_1, D, -1, s_3):\; Q(s_1, D) &\leftarrow -0.500 + 0.5\big[-1 + 0.9 \cdot 5.000 - (-0.500)\big] = 1.500, \\
         (s_3, R, +10, s_3):\; Q(s_3, R) &\leftarrow 5.000 + 0.5\big[10 + 0.9 \cdot 5.000 - 5.000\big] = 9.750, \\
@@ -675,8 +674,8 @@ Giả sử Agent không biết trước ma trận xác suất chuyển $P$ và h
     \end{align*}
     \item \textit{Tập 5} ($s_1 \xrightarrow{D,\,-1} s_3 \xrightarrow{R,\,+10} s_4$ -- khai thác hành động $D$ tại $s_1$ vì $Q(s_1, D) > Q(s_1, R)$):
     \begin{align*}
-        (s_1, D, -1, s_3):\; Q(s_1, D) &\leftarrow 1.500 + 0.5\big[-1 + 0.9 \cdot 9.875 - 1.500\big] = 4.694, \\
-        (s_3, R, +10, s_4):\; Q(s_3, R) &\leftarrow 9.875 + 0.5\big[10 + 0 - 9.875\big] = 9.938.
+        (s_1, D, -1, s_3):\; Q(s_1, D) &\leftarrow 1.500 + 0.5\big[-1 + 0.9 \cdot 9.875 - 1.500\big] \approx 4.694, \\
+        (s_3, R, +10, s_4):\; Q(s_3, R) &\leftarrow 9.875 + 0.5\big[10 + 0 - 9.875\big] \approx 9.938.
     \end{align*}
 \end{itemize}
 
@@ -705,8 +704,8 @@ $Q^*$ (chính xác) & $7.732$ & $9.488$ & $9.756$ & $12.195$ & $D$ \\
 Qua chuỗi 5 tập cập nhật trên, có thể rút ra ba điểm cốt lõi của Q-learning:
 \begin{itemize}
     \item \textbf{Cơ chế lan truyền ngược giá trị:} ở Tập 1 và Tập 2, phần thưởng lớn ở cuối đường đi ($+8, +10$) mới cập nhật được cho $s_2, s_3$ nên $Q(s_1, \cdot)$ vẫn mang giá trị âm. Từ Tập 3 trở đi, giá trị tại $s_2, s_3$ được lan ngược về $s_1$ qua hạng tử $\gamma \max_{a'} Q(s', a')$, đẩy $Q(s_1, R)$ và $Q(s_1, D)$ tăng dương dù phần thưởng tức thời tại $s_1$ là $-1$.
-    \item \textbf{Học hoàn toàn không cần mô hình:} ngay cả tính ngẫu nhiên của môi trường (bước trượt đứng yên $(s_3, R, +10, s_3)$ ở Tập 4) cũng tự động được phản ánh vào $Q(s_3, R)$ thông qua mẫu trải nghiệm mà không cần biết ma trận $P$.
-    \item \textbf{Khám phá tốt chính sách tối ưu:}  khi tiếp tục tương tác nhiều tập hơn kết hợp giảm dần $\alpha$ và $\epsilon$, các ước lượng $Q(s, a)$ sẽ tiến dần về giá trị chính xác $Q^*(s, a)$.
+    \item \textbf{Học không cần mô hình:} ngay cả tính ngẫu nhiên của môi trường (bước trượt đứng yên $(s_3, R, +10, s_3)$ ở Tập 4) cũng tự động được phản ánh vào $Q(s_3, R)$ thông qua mẫu trải nghiệm mà không cần biết ma trận $P$.
+    \item \textbf{Khám phá tốt chính sách tối ưu:} Cân bằng tốt giữa khám phá và khai thác là chìa khóa để đạt được hiệu suất cao trong học tăng cường.
 \end{itemize}
 
 % ====================================================================

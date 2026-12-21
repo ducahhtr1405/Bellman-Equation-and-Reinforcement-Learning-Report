@@ -4,7 +4,7 @@
 \contentsline {subsection}{\numberline {1.1}Định nghĩa MDP và tính chất Markov}{3}{subsection.1.1}%
 \contentsline {subsection}{\numberline {1.2}Agent, chính sách và hàm giá trị}{4}{subsection.1.2}%
 \contentsline {subsection}{\numberline {1.3}Phương trình Bellman}{5}{subsection.1.3}%
-\contentsline {subsubsection}{\numberline {1.3.1}Phương trình Bellman}{5}{subsubsection.1.3.1}%
+\contentsline {subsubsection}{\numberline {1.3.1}Phương trình kỳ vọng Bellman}{5}{subsubsection.1.3.1}%
 \contentsline {subsubsection}{\numberline {1.3.2}Phương trình tối ưu Bellman}{6}{subsubsection.1.3.2}%
 \contentsline {subsection}{\numberline {1.4}Hàm giá trị hành động và chính sách tối ưu}{6}{subsection.1.4}%
 \contentsline {section}{\numberline {2}Học tăng cường (Reinforcement Learning)}{7}{section.2}%
